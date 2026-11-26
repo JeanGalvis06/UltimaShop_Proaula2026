@@ -6,7 +6,7 @@
         <div>
             <span class="eyebrow">TRAZABILIDAD</span>
             <h1 id="movimientos-titulo">Movimientos</h1>
-            <p>Entradas, ajustes y salidas por venta. El historial es consultable: no se edita ni se borra.</p>
+            <p>Entradas, ajustes y salidas que registraste con tu usuario. Solo ves tus movimientos; no se editan ni se borran.</p>
         </div>
         <div class="heading-actions">
             <a class="secondary" th:href="@{/dashboard}"><svg class="icono"><use href="#i-grid"></use></svg>Dashboard</a>
@@ -50,7 +50,7 @@
     <section class="panel" aria-labelledby="listado-movimientos-titulo">
         <div class="panel-top">
             <div>
-                <h2 id="listado-movimientos-titulo">Historial general</h2>
+                <h2 id="listado-movimientos-titulo">Mis movimientos</h2>
                 <span class="count-badge" th:text="${totalElements}">0</span>
             </div>
         </div>
@@ -93,7 +93,7 @@
         </div>
         <div class="empty" th:if="${movimientos.isEmpty()}">
             <span class="product-avatar"><svg class="icono"><use href="#i-history"></use></svg></span>
-            <h3>No hay movimientos con estos filtros</h3>
+            <h3>No tienes movimientos con estos filtros</h3>
             <p>Pruebe con otro producto, tipo o rango de fechas.</p>
         </div>
         <div class="panel-foot" th:if="${totalPages > 0}">

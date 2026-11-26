@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Documentación gráfica académica de Ultima Shop · Proaula 2026, generada desde el código real.">
+  <title>Ultima Shop · Diagramas académicos Proaula 2026</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navegación de diagramas">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">US</div>
+        <div>
+          <p class="brand-kicker">Proaula 2026</p>
+          <h1>Ultima Shop</h1>
+          <p class="brand-sub">Documentación gráfica</p>
+        </div>
+      </div>
+
+      <label class="search" for="buscar">
+        <span aria-hidden="true">⌕</span>
+        <input id="buscar" type="search" placeholder="Buscar diagrama o módulo…" autocomplete="off">
+      </label>
+
+      <nav id="nav" class="nav" aria-label="Lista de diagramas"></nav>
+
+      <div class="sidebar-foot">
+        <button id="abrir-leyenda" class="ghost" type="button">Guía de notación</button>
+        <p>Generado desde el código fuente. Sin servicios externos.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu" class="menu" type="button" aria-label="Abrir navegación">☰</button>
+        <div class="titular">
+          <p id="ruta" class="ruta">Diagramas / Contexto</p>
+          <h2 id="titulo">Cargando…</h2>
+          <p id="subtitulo" class="subtitulo"></p>
+        </div>
+        <div class="acciones">
+          <button id="zoom-out" class="icon" type="button" title="Alejar" aria-label="Alejar">−</button>
+          <button id="zoom-fit" class="icon ancho" type="button" title="Ajustar" aria-label="Ajustar diagrama">Ajustar</button>
+          <button id="zoom-in" class="icon" type="button" title="Acercar" aria-label="Acercar">+</button>
+          <button id="descargar" class="accion" type="button">Descargar SVG</button>
+          <button id="imprimir" class="accion secundaria" type="button">Imprimir</button>
+        </div>
+      </header>
+
+      <section class="lienzo-wrap" id="lienzo-wrap">
+        <div class="lienzo-inner" id="lienzo-inner">
+          <svg id="lienzo" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama seleccionado"></svg>
+        </div>
+      </section>
+
+      <footer class="panel-info">
+        <div class="info-col">
+          <h3>Descripción</h3>
+          <p id="descripcion"></p>
+        </div>
+        <div class="info-col">
+          <h3>Fuentes verificadas</h3>
+          <ul id="fuentes"></ul>
+        </div>
+        <div class="info-col">
+          <h3>Notas</h3>
+          <ul id="notas"></ul>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="leyenda" class="modal">
+    <div class="modal-head">
+      <h2>Guía de notación</h2>
+      <button id="cerrar-leyenda" class="icon" type="button" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <h3>Convenciones generales</h3>
+      <ul>
+        <li><strong>Fondo blanco y trazo negro:</strong> todas las figuras usan líneas oscuras; el color solo refuerza carriles, roles o estado.</li>
+        <li><strong>Elipse:</strong> proceso o sistema completo en el diagrama de contexto.</li>
+        <li><strong>Rectángulo:</strong> actor externo, entidad o componente.</li>
+        <li><strong>Flecha:</strong> flujo con etiqueta concreta; la punta indica dirección.</li>
+        <li><strong>Óvalo o rectángulo redondeado:</strong> caso de uso.</li>
+        <li><strong>Rombos:</strong> decisiones; las condiciones se escriben sobre las salidas.</li>
+        <li><strong>Barras verticales:</strong> línea de vida; los rectángulos estrechos son activación.</li>
+        <li><strong>Marcos <code>alt</code>, <code>opt</code>, <code>loop</code>:</strong> flujos alternativos, opcionales y repetitivos.</li>
+      </ul>
+      <h3>Leyenda de roles</h3>
+      <p><span class="chip admin">ADMIN</span> Operación completa, incluidos usuarios y perfil.</p>
+      <p><span class="chip comun">EMPRENDEDOR</span> Catálogo, compras, existencias, servicios, suscripciones y ventas.</p>
+      <p><span class="chip emprendedor">EMPRENDEDOR</span> Catálogo, pedidos, existencias, servicios, ventas y perfil; sin usuarios.</p>
+      <p><span class="chip comun">COMPARTIDO</span> Disponible para los roles autenticados.</p>
+      <h3>Alcance real</h3>
+      <p>El sistema es una sola API REST Spring Boot y una sola PostgreSQL compartidas por el escritorio Thymeleaf y la SPA Vue. El worker publica el outbox y proyecta comprobantes y resumen eventual; no descuenta stock.</p>
+    </div>
+  </dialog>
+
+  <script src="render.js"></script>
+  <script src="data.js"></script>
+  <script src="data-contexto.js"></script>
+  <script src="data-casos-negocio.js"></script>
+  <script src="data-casos-sistema.js"></script>
+  <script src="data-actividades.js"></script>
+  <script src="data-secuencias.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

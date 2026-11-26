@@ -1,7 +1,6 @@
 package com.ultimashop.servicios.service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -11,6 +10,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ultimashop.comun.Importes;
 import com.ultimashop.servicios.domain.Servicio;
 import com.ultimashop.servicios.dto.ServicioRequest;
 import com.ultimashop.servicios.dto.ServicioResponse;
@@ -32,7 +32,9 @@ public class ServicioService {
         String nombre = textoObligatorio(solicitud.nombre(), 120);
         String descripcion = textoOpcional(solicitud.descripcion());
         BigDecimal precio = importe(solicitud.precio());
-        Servicio servicio = servicios.saveAndFlush(Servicio.nuevo(nombre, descripcion, precio));
+        Servicio servicio = Servicio.nuevo(nombre, descripcion, precio);
+        servicio.cambiarPeriodicidad(Periodicidad.desde(solicitud.periodicidad()).name());
+        servicio = servicios.saveAndFlush(servicio);
         return ServicioResponse.desde(servicio);
     }
 
@@ -70,6 +72,7 @@ public class ServicioService {
     @Transactional
     public ServicioResponse editar(Long id, ServicioRequest solicitud) {
         Servicio servicio = buscarEntidad(id);
+        servicio.cambiarPeriodicidad(Periodicidad.desde(solicitud.periodicidad()).name());
         servicio.actualizarDatos(
                 textoObligatorio(solicitud.nombre(), 120),
                 textoOpcional(solicitud.descripcion()),
@@ -107,16 +110,10 @@ public class ServicioService {
     }
 
     private BigDecimal importe(BigDecimal valor) {
-        if (valor == null) {
-            throw ServicioException.invalido("El precio es obligatorio.");
+        try {
+            return Importes.entrada(valor, "precio", Importes.MAX_UNITARIO);
+        } catch (IllegalArgumentException ex) {
+            throw ServicioException.invalido("precio", ex.getMessage());
         }
-        if (valor.signum() < 0) {
-            throw ServicioException.invalido("El precio no puede ser negativo.");
-        }
-        BigDecimal normalizado = valor.stripTrailingZeros();
-        if (normalizado.scale() > 2) {
-            throw ServicioException.invalido("El precio admite máximo dos decimales.");
-        }
-        return normalizado.setScale(2, RoundingMode.UNNECESSARY);
     }
 }

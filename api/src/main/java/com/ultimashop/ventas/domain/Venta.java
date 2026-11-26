@@ -44,6 +44,9 @@ public class Venta {
     @Column(name = "total_servicios", nullable = false, precision = 14, scale = 2)
     private BigDecimal totalServicios;
 
+    @Column(nullable = false, precision = 14, scale = 2)
+    private BigDecimal descuento = BigDecimal.ZERO;
+
     @Column(nullable = false, length = 3)
     private String moneda;
 
@@ -53,17 +56,34 @@ public class Venta {
     @Column(name = "usuario_nombre", length = 100)
     private String usuarioNombre;
 
+    @Column(name = "anulada_en")
+    private Instant anuladaEn;
+
+    @Column(name = "anulada_por", length = 100)
+    private String anuladaPor;
+
+    @Column(name = "motivo_anulacion", length = 300)
+    private String motivoAnulacion;
+
     protected Venta() {
     }
 
     public static Venta nueva(String claveIdempotencia, String solicitudHash,
                               BigDecimal totalProductos, BigDecimal totalServicios, Auditoria auditoria) {
+        return nueva(claveIdempotencia, solicitudHash, totalProductos, totalServicios,
+                BigDecimal.ZERO, auditoria);
+    }
+
+    public static Venta nueva(String claveIdempotencia, String solicitudHash,
+                              BigDecimal totalProductos, BigDecimal totalServicios,
+                              BigDecimal descuento, Auditoria auditoria) {
         Venta venta = new Venta();
         venta.claveIdempotencia = claveIdempotencia;
         venta.solicitudHash = solicitudHash;
         venta.totalProductos = totalProductos;
         venta.totalServicios = totalServicios;
-        venta.total = totalProductos.add(totalServicios);
+        venta.descuento = descuento;
+        venta.total = totalProductos.add(totalServicios).subtract(descuento);
         venta.estado = "CONFIRMADA";
         venta.moneda = "COP";
         venta.usuarioId = auditoria.usuarioId();
@@ -113,5 +133,24 @@ public class Venta {
 
     public String getUsuarioNombre() {
         return usuarioNombre;
+    }
+
+    public Instant getAnuladaEn() {
+        return anuladaEn;
+    }
+
+    public String getAnuladaPor() {
+        return anuladaPor;
+    }
+
+    public String getMotivoAnulacion() {
+        return motivoAnulacion;
+    }
+
+    public void anular(String motivo, Auditoria auditoria) {
+        this.estado = "ANULADA";
+        this.anuladaEn = Instant.now();
+        this.anuladaPor = auditoria.nombreParaAuditoria();
+        this.motivoAnulacion = motivo;
     }
 }

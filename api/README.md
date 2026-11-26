@@ -94,7 +94,7 @@ También se puede ejecutar el jar empaquetado con `java -jar target\ultima-shop-
 ## Seguridad y usuarios
 
 - Login Thymeleaf en `/login`; se acepta usuario o correo normalizado. Las contraseñas se guardan con BCrypt.
-- Roles: `ADMIN` gestiona usuarios, productos, servicios, entradas y ajustes; `OPERADOR` registra ventas y puede consultar inventario, servicios, movimientos y dashboard. La autorización se valida en servidor para pantallas y API; no se eligen roles desde una página pública.
+- Roles vigentes (V17): `ADMIN` gestiona **solo usuarios** y su perfil; `EMPRENDEDOR` gestiona catálogo, pedidos, servicios, ventas, movimientos y su perfil. `OPERADOR` fue convertido a `EMPRENDEDOR`. La autorización se valida en servidor para pantallas y API; no se eligen roles desde una página pública. El inicio (`/` o `/modulos`) lleva a `/usuarios` para `ADMIN` y a `/dashboard` para `EMPRENDEDOR`.
 - Solo un `ADMIN` puede invitar en `/usuarios/nuevo`. La invitación crea una cuenta inactiva, guarda un token con vencimiento de 24 h y envía un enlace de verificación. La contraseña la elige el invitado en `/invitacion`; nunca se envía por correo.
 - "Olvidé mi contraseña" está en `/recuperar`. La respuesta es idéntica exista o no la cuenta. El token de recuperación vence en 30 minutos.
 - Un `GET` con token solo valida y muestra el formulario; el token se consume únicamente con el `POST` de confirmación. Emitir un token nuevo invalida los anteriores del mismo propósito. Los tokens se guardan como hash y no se registran en logs ni respuestas.
@@ -105,7 +105,7 @@ También se puede ejecutar el jar empaquetado con `java -jar target\ultima-shop-
 - Las pantallas sin sesión redirigen a `/login`; `/api/**` sin sesión responde `401` JSON y con rol insuficiente `403` JSON. `/recuperar`, `/recuperar/restablecer` y `/invitacion` son públicas y no filtran existencia de cuentas.
 - `/actuator/health` es público y no expone componentes ni detalles.
 - La cookie `JSESSIONID` es `HttpOnly`, `SameSite=Lax` y solo `Secure` cuando `COOKIE_SECURE=true`.
-- La auditoría guarda el usuario autenticado en ventas y movimientos nuevos. Los registros anteriores conservan `NULL`.
+- La auditoría guarda el usuario autenticado en ventas y movimientos nuevos. Los registros anteriores conservan `NULL`. El historial de movimientos (web, API, detalle de producto y dashboard) solo muestra los movimientos registrados por el usuario en sesión; los registros antiguos sin usuario no se muestran.
 - Los enlaces se construyen desde `APP_BASE_URL`. Los fallos de Brevo se registran de forma genérica: la aplicación no afirma que un correo fue entregado, solo que la solicitud fue aceptada por la API.
 
 ## Pantallas
@@ -113,21 +113,21 @@ También se puede ejecutar el jar empaquetado con `java -jar target\ultima-shop-
 | Ruta | Contenido |
 |---|---|
 | `/` o `/dashboard` | Ventas del día, ingresos por productos y servicios, stock bajo, últimos movimientos y ventas recientes. |
-| `/ventas`, `/ventas/nueva`, `/ventas/{id}` | Historial inmutable, formulario con total provisional y detalle histórico. |
+| `/ventas`, `/ventas/nueva`, `/ventas/{id}`, `/ventas/{id}/editar` | Historial, formulario con total provisional, detalle y corrección de cliente/referencia. |
 | `/inventario` | Alta, edición, búsqueda, filtros, entradas, ajustes e historial por producto. |
 | `/servicios` | Alta, búsqueda, edición, activación y desactivación de servicios. |
-| `/movimientos` | Entradas, ajustes y salidas con filtros por producto, tipo y fechas, y paginación. |
+| `/movimientos` | Solo tus entradas, ajustes y salidas, con filtros por producto, tipo y fechas, y paginación. |
 | `/usuarios`, `/usuarios/nuevo` | Solo `ADMIN`: listado, invitación, reenvío y activación/desactivación. |
-| `/perfil` | Nombre visible y cambio de contraseña comprobando la actual. |
+| `/perfil` | Nombre, celular y contraseña; correo no editable; bloque de soporte y desactivación propia del emprendedor. |
 | `/recuperar`, `/recuperar/restablecer` | Solicitud y confirmación de recuperación, sin sesión. |
 | `/invitacion` | Verificación de correo y establecimiento de contraseña, sin sesión. |
 | `/modulos` | Índice de los módulos disponibles. |
 
-El total mostrado en el formulario de ventas es orientativo: el servidor ignora importes del navegador, toma precios vigentes, valida existencias y guarda los subtotales calculados. Las ventas confirmadas no se editan ni se anulan en esta versión. Los productos referenciados se desactivan, no se borran.
+El total mostrado en el formulario de ventas es orientativo: el servidor ignora importes del navegador, toma precios vigentes, valida existencias y guarda los subtotales calculados. Una venta confirmada permite corregir solo cliente y referencia; la anulación devuelve el stock con movimiento de reversa, conserva ítems, totales y el evento `VentaRegistrada v1`. Los productos referenciados se desactivan, no se borran.
 
 ## API REST
 
-Base: `http://localhost:8080`. Todas las rutas salvo `/actuator/health` requieren sesión. Lecturas: `ADMIN` u `OPERADOR`. Escrituras de catálogo (`/api/productos`, `/api/servicios`, entradas y ajustes) y `/api/usuarios/**`: solo `ADMIN`. `/api/ventas/**`: `ADMIN` u `OPERADOR`. `/api/dashboard` y `/api/movimientos`: `ADMIN` u `OPERADOR`.
+Base: `http://localhost:8080`. Todas las rutas salvo `/actuator/health` requieren sesión. Lecturas y escrituras operativas: solo `EMPRENDEDOR`. `/api/usuarios/**`: solo `ADMIN`. `/api/perfil/**`: `ADMIN` o `EMPRENDEDOR`. Ventas incluyen `PUT /api/ventas/{id}/cabecera` y `POST /api/ventas/{id}/anulacion`. Pedidos incluyen `DELETE /api/compras/{id}` para borradores y `POST /api/compras/{id}/estado` con `PERDIDO`.
 
 ### Inventario
 
@@ -206,7 +206,7 @@ Los movimientos no se editan ni se borran. Cada salida muestra producto, tipo, c
 - Payload: `eventId` UUID, `eventType`, `schemaVersion`, `occurredAt` UTC, `ventaId`, `total`, `totalProductos`, `totalServicios` y `moneda` `COP`; importes como cadenas decimales.
 - Estados: `PENDIENTE`, `PUBLICADO`, `FALLIDO`.
 
-Las migraciones de Jean son V1 a V8: V1–V6 comerciales y V7–V8 de usuarios/correo. Lewis debe usar V9 o superior y coordinar el número antes de aplicar. V1 a V6 no se modificaron.
+Las migraciones de Jean llegan hasta V19: V1–V6 comerciales, V7–V8 de usuarios/correo, V9–V16 de mensajería/catálogo/compras/suscripciones y V17–V19 de perfil/roles, anulación de ventas y pedidos perdidos/eliminados. Lewis coordina cualquier número adicional antes de aplicar. V1 a V6 no se modificaron.
 
 El dashboard usa actualmente `ResumenDashboardTablasService`, habilitado por `ultimashop.dashboard.fuente=tablas`. Es un proveedor reemplazable: consulta tablas operativas, no simula eventos procesados ni comprobantes.
 
@@ -273,4 +273,12 @@ Los datos anteriores (`DEMO-CAFE`, id 1, inactivo con stock 4) se conservaron.
 
 ## Alcance y pendientes
 
-Fuera de alcance inicial: pagos, facturación electrónica legal, agendas, múltiples negocios, anulaciones, publicación RabbitMQ, comprobantes del worker, resumen asíncrono y despliegue. No se crearon commits, push ni despliegues.
+Fuera de alcance inicial: pagos, facturación electrónica legal, agendas, múltiples negocios, publicación RabbitMQ, comprobantes del worker, resumen asíncrono y despliegue. La anulación de ventas se incorporó por solicitud posterior (V18). No se crearon commits, push ni despliegues.
+
+## Aplicación Vue móvil
+La aplicación propia se prepara en C:\Jean_Project\Moviles_2026\UltimaShopMovil.
+Contrato de sesión y protección CSRF: docs/CONTRATO_MOVIL_VUE.txt.
+GET /api/auth/csrf y GET /api/auth/me agregan JSON sin desactivar el login web ni CSRF.
+Los recursos /movil/ están preparados para alojar el build Vue en el mismo origen.
+Verificación de esta ronda: 43 pruebas correctas, 0 fallos. Entorno móvil aislado en 8083.
+Render no fue actualizado ni se hicieron commits o push.

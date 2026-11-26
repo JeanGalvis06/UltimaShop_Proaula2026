@@ -34,6 +34,9 @@ public class Servicio {
     @Column(nullable = false)
     private boolean activo;
 
+    @Column(nullable = false, length = 12)
+    private String periodicidad = "MENSUAL";
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -88,6 +91,9 @@ public class Servicio {
         this.descripcion = descripcion;
         this.precio = precio;
     }
+
+    public String getPeriodicidad() { return periodicidad; }
+    public void cambiarPeriodicidad(String periodicidad) { this.periodicidad = periodicidad; }
 
     public void cambiarActivo(boolean activo) {
         this.activo = activo;

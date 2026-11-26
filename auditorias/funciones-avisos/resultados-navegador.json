@@ -1,0 +1,83 @@
+{
+  "modo": "Build integrado ejecutado con API simulada en navegador; ninguna petición al backend real",
+  "pruebas": [
+    {
+      "caso": "Confirmación Escape",
+      "mensaje": "Hay cambios sin guardar. ¿Descartarlos y cerrar la ventana?"
+    },
+    {
+      "caso": "Escape + cancelar descarte",
+      "dialogosAbiertos": 0,
+      "valorConservado": 15
+    },
+    {
+      "caso": "Nombre vacío tras blur",
+      "errores": 0
+    },
+    {
+      "caso": "Errores accesibles producto",
+      "errores": 4,
+      "ariaInvalid": 0,
+      "erroresVinculados": 0,
+      "foco": "<button class=\"primary\">Guardar producto</button>"
+    },
+    {
+      "caso": "Invitación enviada=false",
+      "mensajeVisible": [
+        "Invitación registrada. Revisa el buzón antes de afirmar la entrega o la activación."
+      ],
+      "dialogos": 0
+    },
+    {
+      "caso": "Error invitación 400",
+      "errorDentroDialogo": 0,
+      "errorFueraDialogo": [
+        "El correo ya está registrado."
+      ],
+      "erroresPagina": [
+        "El correo ya está registrado."
+      ]
+    },
+    {
+      "caso": "Código servicio",
+      "campos": [
+        "Código",
+        "Nombre",
+        "Descripción",
+        "Precio (COP)"
+      ]
+    },
+    {
+      "caso": "Compra escritorio quitar intermedia y agregar",
+      "nombres": [
+        "lineas[0].cantidad",
+        "lineas[2].cantidad",
+        "lineas[2].cantidad"
+      ]
+    },
+    {
+      "caso": "Compra escritorio estado enviado",
+      "formData": [
+        [
+          "lineas[0].cantidad",
+          "1"
+        ],
+        [
+          "lineas[2].cantidad",
+          "1"
+        ],
+        [
+          "lineas[2].cantidad",
+          ""
+        ]
+      ]
+    },
+    {
+      "caso": "Botón administrativo para OPERADOR simulado",
+      "crearProductoVisible": true
+    }
+  ],
+  "bundle": [
+    "assets/index-KZMTtBuY.js"
+  ]
+}

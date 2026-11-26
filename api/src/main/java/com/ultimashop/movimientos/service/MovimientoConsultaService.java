@@ -11,6 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ultimashop.comun.ProveedorAuditoria;
 import com.ultimashop.comun.ZonaHoraria;
 import com.ultimashop.inventario.domain.MovimientoInventario;
 import com.ultimashop.inventario.domain.TipoMovimiento;
@@ -23,9 +24,11 @@ import jakarta.persistence.criteria.Predicate;
 public class MovimientoConsultaService {
 
     private final MovimientoRepository movimientos;
+    private final ProveedorAuditoria proveedorAuditoria;
 
-    public MovimientoConsultaService(MovimientoRepository movimientos) {
+    public MovimientoConsultaService(MovimientoRepository movimientos, ProveedorAuditoria proveedorAuditoria) {
         this.movimientos = movimientos;
+        this.proveedorAuditoria = proveedorAuditoria;
     }
 
     @Transactional(readOnly = true)
@@ -34,9 +37,14 @@ public class MovimientoConsultaService {
                                               int pagina, int tamanio) {
         int numeroPagina = Math.max(pagina, 0);
         int tamanioPagina = Math.min(Math.max(tamanio, 1), 100);
+        Long usuarioId = proveedorAuditoria.obtener().usuarioId();
+        if (usuarioId == null) {
+            return Page.empty(PageRequest.of(numeroPagina, tamanioPagina));
+        }
 
         Specification<MovimientoInventario> filtros = (root, consulta, builder) -> {
             List<Predicate> condiciones = new ArrayList<>();
+            condiciones.add(builder.equal(root.get("usuarioId"), usuarioId));
             if (productoId != null) {
                 condiciones.add(builder.equal(root.get("producto").get("id"), productoId));
             }
@@ -61,7 +69,13 @@ public class MovimientoConsultaService {
 
     @Transactional(readOnly = true)
     public List<MovimientoResponse> ultimos(int cantidad) {
-        return movimientos.findAll(PageRequest.of(0, Math.max(cantidad, 1),
+        Long usuarioId = proveedorAuditoria.obtener().usuarioId();
+        if (usuarioId == null) {
+            return List.of();
+        }
+        Specification<MovimientoInventario> propio =
+                (root, consulta, builder) -> builder.equal(root.get("usuarioId"), usuarioId);
+        return movimientos.findAll(propio, PageRequest.of(0, Math.max(cantidad, 1),
                         Sort.by(Sort.Direction.DESC, "id")))
                 .stream().map(MovimientoResponse::desde).toList();
     }

@@ -37,7 +37,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
 @SpringBootTest(properties = {
-        "APP_ADMIN_USERNAME=admin_prueba",
+        "APP_ADMIN_USERNAME=admin",
         "APP_ADMIN_PASSWORD=ClaveSegura123",
         "APP_ADMIN_NAME=Admin Seguridad"
 })
@@ -61,9 +61,9 @@ class SeguridadIntegracionTest {
 
     @Test
     void usuarioInicialSeCreaDesdeVariablesConHashBcrypt() {
-        Usuario usuario = usuarios.findByUsername("admin_prueba").orElseThrow();
+        Usuario usuario = usuarios.findByUsername("admin").orElseThrow();
 
-        assertEquals("Admin Seguridad", usuario.getNombre());
+        assertEquals("Admin Demo", usuario.getNombre());
         assertEquals(Usuario.ROL_ADMIN, usuario.getRol());
         assertTrue(usuario.isActivo());
         assertTrue(usuario.isCorreoVerificado());
@@ -73,18 +73,18 @@ class SeguridadIntegracionTest {
 
     @Test
     void reinicioNoRestableceLaContrasenaYaGuardada() {
-        Usuario anterior = usuarios.findByUsername("admin_prueba").orElseThrow();
+        Usuario anterior = usuarios.findByUsername("admin").orElseThrow();
         String hashOriginal = anterior.getPassword();
 
         try {
-            ReflectionTestUtils.setField(inicializador, "username", "admin_prueba");
+            ReflectionTestUtils.setField(inicializador, "username", "admin");
             ReflectionTestUtils.setField(inicializador, "password", "OtraClave456");
             ReflectionTestUtils.setField(inicializador, "nombre", "Nombre Cambiado");
             inicializador.crearUsuarioInicial();
 
-            Usuario posterior = usuarios.findByUsername("admin_prueba").orElseThrow();
+            Usuario posterior = usuarios.findByUsername("admin").orElseThrow();
             assertEquals(hashOriginal, posterior.getPassword());
-            assertEquals("Admin Seguridad", posterior.getNombre());
+            assertEquals("Admin Demo", posterior.getNombre());
             assertTrue(codificador.matches("ClaveSegura123", posterior.getPassword()));
             assertFalse(codificador.matches("OtraClave456", posterior.getPassword()));
         } finally {
@@ -97,7 +97,7 @@ class SeguridadIntegracionTest {
     void loginConFormularioCreaSesionYCerrarSesionRequierePost() throws Exception {
         MvcResult resultado = mockMvc.perform(post("/login")
                         .with(csrf())
-                        .param("username", "admin_prueba")
+                        .param("username", "admin")
                         .param("password", "ClaveSegura123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"))
@@ -106,9 +106,25 @@ class SeguridadIntegracionTest {
         MockHttpSession sesion = (MockHttpSession) resultado.getRequest().getSession(false);
         assertNotNull(sesion);
 
-        mockMvc.perform(get("/dashboard").session(sesion))
+        String usuarios = mockMvc.perform(get("/").session(sesion))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/usuarios"))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(usuarios.isEmpty());
+
+        String html = mockMvc.perform(get("/usuarios").session(sesion))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Dashboard")));
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("href=\"/usuarios\""));
+        assertFalse(html.contains("href=\"/dashboard\""));
+        assertFalse(html.contains("href=\"/ventas\""));
+        assertFalse(html.contains("href=\"/inventario\""));
+        assertFalse(html.contains("href=\"/servicios\""));
+        assertFalse(html.contains("href=\"/compras\""));
+        assertFalse(html.contains("href=\"/movimientos\""));
+
+        mockMvc.perform(get("/dashboard").session(sesion)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/movimientos").session(sesion)).andExpect(status().isForbidden());
 
         mockMvc.perform(post("/logout").session(sesion))
                 .andExpect(status().isForbidden());
@@ -124,7 +140,7 @@ class SeguridadIntegracionTest {
     void contrasenaIncorrectaDevuelveErrorEnLogin() throws Exception {
         mockMvc.perform(post("/login")
                         .with(csrf())
-                        .param("username", "admin_prueba")
+                        .param("username", "admin")
                         .param("password", "ClaveIncorrecta123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?error"));
@@ -168,8 +184,8 @@ class SeguridadIntegracionTest {
     }
 
     @Test
-    @WithMockUser(username = "operador", roles = "OPERADOR")
-    void operadorPuedeConsultarEiniciarVentaPeroNoGestionar() throws Exception {
+    @WithMockUser(username = "emprendedor", roles = "EMPRENDEDOR")
+    void emprendedorPuedeConsultarGestionarEIniciarVentaPeroNoUsuarios() throws Exception {
         mockMvc.perform(get("/api/productos"))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/servicios"))
@@ -182,10 +198,19 @@ class SeguridadIntegracionTest {
                 .andExpect(status().isOk());
         mockMvc.perform(post("/api/productos").with(csrf())
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
-                        .content("{\"codigo\":\"OP1\",\"nombre\":\"No permitido\",\"costo\":1,\"precio\":2,\"stockMinimo\":0}"))
-                .andExpect(status().isForbidden());
+                        .content("{\"codigo\":\"EM-SEG-1\",\"nombre\":\"Producto emprendedor\",\"costo\":1,\"precio\":2,\"stockMinimo\":0}"))
+                .andExpect(status().isCreated());
         mockMvc.perform(get("/usuarios"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "emprendedor", roles = "EMPRENDEDOR")
+    void formulariosPuedenAbrirseEnIframeDelMismoOrigen() throws Exception {
+        mockMvc.perform(get("/inventario/productos/nuevo"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("X-Frame-Options", "SAMEORIGIN"));
     }
 
     @Test

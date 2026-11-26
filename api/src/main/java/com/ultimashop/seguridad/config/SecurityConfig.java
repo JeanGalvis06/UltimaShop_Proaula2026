@@ -41,30 +41,27 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/actuator/health", "/error").permitAll()
-                .requestMatchers("/login", "/recuperar", "/recuperar/restablecer", "/invitacion").permitAll()
+                .requestMatchers("/login", "/registro", "/recuperar", "/recuperar/restablecer", "/invitacion").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/movil", "/movil/**").permitAll()
 
+                // ADMIN gestiona usuarios; la operación comercial es exclusiva de EMPRENDEDOR.
                 .requestMatchers("/usuarios/**", "/api/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/perfil/**", "/api/perfil/**").hasAnyRole("ADMIN", "EMPRENDEDOR")
+                .requestMatchers("/", "/modulos").hasAnyRole("ADMIN", "EMPRENDEDOR")
 
-                .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/*", "/api/productos/*/movimientos").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/api/productos/**").hasRole("ADMIN")
+                .requestMatchers("/api/productos", "/api/productos/**",
+                        "/api/servicios", "/api/servicios/**", "/api/suscripciones/**",
+                        "/api/variantes", "/api/variantes/**",
+                        "/api/compras", "/api/compras/**",
+                        "/api/ventas", "/api/ventas/**",
+                        "/api/movimientos", "/api/movimientos/**",
+                        "/api/dashboard", "/api/resumen").hasRole("EMPRENDEDOR")
 
-                .requestMatchers(HttpMethod.GET, "/api/servicios", "/api/servicios/*").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/api/servicios/**").hasRole("ADMIN")
-
-                .requestMatchers(HttpMethod.GET, "/api/movimientos", "/api/movimientos/**").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers(HttpMethod.GET, "/api/dashboard").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/api/ventas/**").hasAnyRole("ADMIN", "OPERADOR")
-
-                .requestMatchers(HttpMethod.GET, "/inventario", "/inventario/productos/*/movimientos").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/inventario/**").hasRole("ADMIN")
-
-                .requestMatchers(HttpMethod.GET, "/servicios").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/servicios/**").hasRole("ADMIN")
-
-                .requestMatchers(HttpMethod.GET, "/movimientos", "/movimientos/**").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/ventas/**").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/", "/dashboard", "/modulos").hasAnyRole("ADMIN", "OPERADOR")
-                .requestMatchers("/perfil/**").authenticated()
+                .requestMatchers("/dashboard", "/inventario", "/inventario/**",
+                        "/servicios", "/servicios/**", "/variantes", "/variantes/**",
+                        "/compras", "/compras/**", "/ventas", "/ventas/**",
+                        "/movimientos", "/movimientos/**")
+                        .hasRole("EMPRENDEDOR")
 
                 .anyRequest().authenticated()
             )
@@ -97,6 +94,8 @@ public class SecurityConfig {
             .securityContext(context -> context
                 .securityContextRepository(new HttpSessionSecurityContextRepository())
             )
+            // Los formularios de escritorio se reutilizan dentro de un iframe del mismo origen.
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

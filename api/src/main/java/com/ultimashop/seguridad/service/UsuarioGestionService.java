@@ -67,7 +67,7 @@ public class UsuarioGestionService {
         if (correoNormalizado == null || !correoNormalizado.contains("@") || correoNormalizado.length() > 254) {
             throw new IllegalArgumentException("Indique un correo válido.");
         }
-        String rolFinal = Usuario.rolValido(rol);
+        String rolFinal = Usuario.ROL_EMPRENDEDOR;
         if (usuarios.existsByEmailNormalizado(correoNormalizado)) {
             throw new IllegalArgumentException("Ya existe un usuario con ese correo.");
         }
@@ -170,10 +170,22 @@ public class UsuarioGestionService {
     }
 
     @Transactional
-    public void actualizarPerfil(Long usuarioId, String nombre) {
+    public void actualizarPerfil(Long usuarioId, String nombre, String telefono) {
         Usuario usuario = usuarios.findByIdForUpdate(usuarioId)
                 .orElseThrow(() -> new IllegalArgumentException("No existe el usuario."));
-        usuario.actualizarPerfil(validarNombre(nombre));
+        usuario.actualizarPerfil(validarNombre(nombre), validarTelefono(telefono));
+    }
+
+    /** Desactivación voluntaria: solo EMPRENDEDOR. ADMIN no puede desactivarse a sí mismo. */
+    @Transactional
+    public void desactivarCuentaPropia(Long usuarioId) {
+        Usuario usuario = usuarios.findByIdForUpdate(usuarioId)
+                .orElseThrow(() -> new IllegalArgumentException("No existe el usuario."));
+        if (!usuario.esEmprendedor()) {
+            throw new IllegalArgumentException("Los administradores no pueden desactivar su propia cuenta.");
+        }
+        usuario.desactivar();
+        sesionUsuarioService.invalidarSesiones(usuario);
     }
 
     @Transactional
@@ -197,8 +209,8 @@ public class UsuarioGestionService {
         Usuario usuario = usuarios.findByIdForUpdate(usuarioId)
                 .orElseThrow(() -> new IllegalArgumentException("No existe el usuario."));
         if (!activo) {
-            if (usuario.esAdmin() && usuarios.countByRolAndActivoTrue(Usuario.ROL_ADMIN) <= 1) {
-                throw new IllegalArgumentException("No se puede desactivar al último administrador activo.");
+            if (usuario.esAdmin()) {
+                throw new IllegalArgumentException("No se puede desactivar al último administrador: las cuentas de administrador no se desactivan.");
             }
             usuario.desactivar();
             sesionUsuarioService.invalidarSesiones(usuario);
@@ -222,6 +234,17 @@ public class UsuarioGestionService {
         return limpio;
     }
 
+    public String validarTelefono(String telefono) {
+        if (telefono == null || telefono.isBlank()) {
+            return null;
+        }
+        String limpio = telefono.trim();
+        if (limpio.length() > 30 || !limpio.matches("[0-9+()\\-\\s]{7,30}")) {
+            throw new IllegalArgumentException("Indique un número de celular válido (máximo 30 caracteres).");
+        }
+        return limpio;
+    }
+
     public void validarPasswordNueva(String password) {
         if (password == null || password.length() < 8) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres.");
@@ -229,6 +252,24 @@ public class UsuarioGestionService {
         if (password.length() > 72) {
             throw new IllegalArgumentException("La contraseña no puede superar 72 caracteres.");
         }
+    }
+
+    @Transactional
+    public ResultadoInvitacion registrar(String nombre, String username, String correo, String ip) {
+        String usuario = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
+        String email = Usuario.normalizarCorreo(correo);
+        if (!usuario.matches("[a-z0-9][a-z0-9._-]{2,59}") || usuario.equals("admin"))
+            throw new IllegalArgumentException("El usuario debe tener entre 3 y 60 caracteres: letras, números, punto, guion o guion bajo. admin está reservado.");
+        if (email == null || email.length() > 254 || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))
+            throw new IllegalArgumentException("Indica un correo válido.");
+        if (usuarios.existsByUsernameIgnoreCase(usuario) || usuarios.existsByEmailNormalizado(email))
+            throw new IllegalArgumentException("El usuario o correo ya está registrado. Si tu cuenta está pendiente, solicita reenviar la confirmación al administrador.");
+        Usuario nuevo = usuarios.saveAndFlush(Usuario.invitado(usuario,
+                codificador.encode(generarSecretoAleatorio(48)), validarNombre(nombre),
+                email, email, Usuario.ROL_EMPRENDEDOR));
+        var token = tokenAccesoService.emitir(nuevo, PropositoToken.INVITACION, ip);
+        boolean enviado = correoClient.enviar(plantillas.confirmacionRegistro(email, nuevo.getNombre(), usuario, token.valorPlano()));
+        return new ResultadoInvitacion(nuevo, enviado);
     }
 
     private String generarUsernameUnico(String correoNormalizado) {

@@ -1,0 +1,10 @@
+VERIFICACIÓN DEL PAQUETE
+Código propuesto: 7 archivos copiados y contrastados mediante SHA-256.
+Java 21: helper, controlador y servicio compilaron en copia aislada.
+SpringTemplateEngine: 4 escenarios renderizados sin error.
+Regresión del descuento: método de prueba con Mockito aprobado en harness aislado.
+Vue: comprobación de tipos y build Vite correctos en copia temporal.
+Previews: 16 casos, cero desbordes horizontales y cero errores JavaScript observados.
+Inspección visual: escritorio con pérdida a 1440 px y Vue normal a 390 px, además de las vistas previas anteriores. No se afirma revisión visual individual de las 16 imágenes.
+No se ejecutó compilación integrada real, autenticación por rol ni base compartida con la propuesta.
+Integración en aplicación activa: pendiente para Open.

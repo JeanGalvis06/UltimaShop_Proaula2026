@@ -18,6 +18,7 @@
             <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
             <form th:action="@{/usuarios/nuevo}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="volver" th:value="${volver}">
                 <div class="fields">
                     <label class="wide">
                         <span>Nombre</span>
@@ -29,16 +30,13 @@
                     </label>
                     <label class="wide">
                         <span>Rol</span>
-                        <select name="rol" required>
-                            <option value="OPERADOR" th:selected="${rol == 'OPERADOR'}">Operador: ventas y consulta de inventario, servicios y movimientos</option>
-                            <option value="ADMIN" th:selected="${rol == 'ADMIN'}">Administrador: gestión de usuarios, productos, servicios, entradas y ajustes</option>
-                        </select>
+                        <select name="rol" required><option value="EMPRENDEDOR">Emprendedor: inventario, ventas, servicios, pedidos y movimientos</option></select>
                     </label>
                 </div>
                 <p class="help">El enlace de invitación vence en 24 horas y solo puede usarse una vez.</p>
                 <div class="form-actions">
-                    <a class="secondary" th:href="@{/usuarios}">Cancelar</a>
-                    <button class="primary" type="submit">Crear invitación</button>
+                    <a class="secondary" th:href="@{/usuarios}" data-modal-close>Cancelar</a>
+                    <button class="primary" type="submit" data-bloquear-envio>Crear invitación</button>
                 </div>
             </form>
         </div>

@@ -1,0 +1,18 @@
+{
+  "zonaHoraria": "America/Bogota",
+  "ventasHoy": 0,
+  "ingresosHoy": "0",
+  "ingresosProductos": "0",
+  "ingresosServicios": "0",
+  "productosStockBajo": [],
+  "ultimosMovimientos": [],
+  "ventasRecientes": [],
+  "valorInventario": "0",
+  "unidadesDisponibles": 0,
+  "productosReponer": 0,
+  "comprasPendientes": 0,
+  "comprasRecibidas": 0,
+  "ventasTotales": "0",
+  "gananciaTotal": "0",
+  "margenTotal": "0"
+}

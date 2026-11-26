@@ -1,0 +1,218 @@
+AUDITORÍA DE FUNCIONES FORMULARIOS Y AVISOS
+Ultima Shop Proaula 2026
+Fecha: 25 de noviembre de 2026
+
+ALCANCE Y MÉTODO
+Proyecto leído: C:\Jean_Project\Proaula_2026.
+Revisión de Vue/TypeScript, formularios Thymeleaf, JavaScript de escritorio,
+DTOs, servicios Java, autorización y migraciones. No se modificó el proyecto.
+No se reinició la API ni se crearon usuarios, compras, ventas o movimientos.
+
+En la comprobación inicial /actuator/health en 8090 no respondió. Open estaba
+trabajando en la ejecución: no se atribuye ese estado a una avería permanente.
+
+Para reproducir defectos de interfaz se ejecutó el build integrado
+assets/index-KZMTtBuY.js en Edge headless, 390 x 844, con TODAS las respuestas API
+simuladas. Ninguna solicitud alcanzó el backend real. Para escritorio se ejecutó
+el app.js real en un formulario mínimo aislado equivalente a su estructura.
+Esto demuestra comportamiento de interfaz, no persistencia ni permisos del servidor.
+El código puede cambiar mientras Open trabaja: contrastar cada hallazgo con su
+versión actual antes de corregirlo. No se volvieron a ejecutar Maven/Vitest.
+
+Evidencias: resultados-navegador.json y capturas de esta carpeta. Las imágenes
+invitacion-error.png y escape-cancelar.png fueron inspeccionadas visualmente.
+Los datos, usuario y correo que aparecen en ellas son simulados.
+
+P1 = corregir antes de presentar. P2 = segunda pasada de robustez y usabilidad.
+No constituye certificación completa de seguridad ni de conformidad WCAG.
+
+HALLAZGOS P1
+
+A01. ESCRITORIO: MARCAR COMO PEDIDO PIERDE EL ESTADO
+Confirmado en navegador mediante fixture del formulario + app.js real.
+Archivos: api/src/main/resources/static/js/app.js:301-315;
+api/src/main/resources/templates/compras/form.html:79-83;
+api/src/main/java/com/ultimashop/tienda/web/CompraForm.java:33.
+Reproducción: pulsar el submit name=estado value=PEDIDO. Los listeners de submit
+deshabilitan el botón antes de construir los datos del formulario. El FormData
+observado no contiene estado. CompraForm usa BORRADOR por defecto, por lo que
+puede guardarse un borrador aunque el usuario eligió pedido.
+Corrección: preservar e.submitter.name/value en un campo oculto antes del bloqueo,
+sin duplicar valores; o separar la indicación visual del envío del valor de acción.
+Probar ambos botones y Enter con POST interceptado; después verificar persistencia.
+
+A02. ESCRITORIO: QUITAR UNA LÍNEA Y AGREGAR OTRA DUPLICA ÍNDICES
+Confirmado en navegador con app.js real.
+Archivo: api/src/main/resources/static/js/app.js:277-300.
+Reproducción: crear líneas 0,1,2; quitar la 1; agregar otra. Resultado observado:
+lineas[0].cantidad, lineas[2].cantidad, lineas[2].cantidad.
+Impacto: el binding puede mezclar líneas o conservar huecos y no representa lo
+que el usuario ve. Revisar también el mecanismo equivalente de ítems de venta.
+Corrección: reindexar name/id/for y referencias de errores después de quitar y
+agregar; garantizar IDs únicos y que cada fila se envía una sola vez.
+
+A03. MÓVIL: ESCAPE IGNORA CANCELAR EL DESCARTE
+Confirmado con build integrado y captura.
+Archivo: movil/src/components/ModalDialog.vue:30-47 y 118.
+Reproducción: crear producto, escribir referencia, pulsar Escape y rechazar el
+confirm de descarte. Se observaron 0 dialog[open] aunque el formulario seguía
+renderizado y conservaba lo escrito. Perdió el comportamiento modal: el fondo
+quedó accesible y la navegación inferior se superpuso.
+Causa: @cancel no previene por defecto la acción nativa en el camino donde el
+usuario rechaza descartar. return no equivale a preventDefault.
+Corrección: prevenir siempre cancel al entrar y controlar el cierre mediante el
+estado; sincronizar close/estado y restaurar foco/scroll al cerrar realmente.
+Criterio: rechazar descarte conserva exactamente un diálogo modal abierto.
+
+A04. MÓVIL: ERRORES DE OPERACIÓN QUEDAN DETRÁS DEL DIÁLOGO
+Confirmado para invitación con respuesta 400 simulada; inspección visual.
+Archivos: movil/src/views/Usuarios.vue:55-58,97,118;
+revisar además Catalog.vue, Compras.vue y Sales.vue.
+Reproducción: invitar con correo ya existente; respuesta 400 con mensaje.
+Resultado: 0 alertas dentro del diálogo. El mensaje se renderiza fuera, bajo
+el fondo modal e inaccesible mientras este sigue abierto. El formulario parece
+no responder. No hubo invitación real.
+Corrección: aviso general de la operación dentro de la ventana; errores de
+campo asociados al control; no duplicar el mismo aviso detrás y dentro.
+Probar 400/409/500, red interrumpida, sesión vencida y CSRF con modal abierto.
+
+A05. MÓVIL: EL FALLO DE CORREO SE OCULTA TRAS UN AVISO GENÉRICO
+Confirmado con enviado=false simulado.
+Archivos: movil/src/views/Usuarios.vue:49-53;
+api/src/main/java/com/ultimashop/seguridad/web/UsuarioApiController.java:63-72.
+El backend devuelve mensaje y enviado=false, pero Vue descarta la respuesta,
+cierra la ventana y muestra siempre Invitación registrada. Revisa el buzón...
+Corrección: leer mensaje/enviado; indicar Cuenta pendiente creada; no se pudo
+enviar el correo. Ofrecer reenvío explícito sin crear otra cuenta. Con enviado=true
+indicar solicitud aceptada, sin afirmar entrega. Nada de reintentos automáticos.
+
+A06. MÓVIL: PIDE CÓDIGO DE SERVICIO QUE EL BACKEND IGNORA
+Confirmado por lectura cruzada; el campo está presente en el build ejecutado.
+Archivos: movil/src/views/Catalog.vue:118-145,223;
+api/src/main/java/com/ultimashop/servicios/dto/ServicioRequest.java;
+api/src/main/java/com/ultimashop/servicios/domain/Servicio.java:getCodigo.
+Vue obliga a llenar código y lo envía, pero ServicioRequest no lo acepta como
+campo del contrato y el código mostrado se deriva del ID: SERV-%06d.
+Corrección preferida: quitar el campo editable/obligatorio y mostrar Código
+asignado automáticamente. No agregar otra identidad ni migración solo para
+mantener una entrada que hoy se descarta. Comparar resultado en web y móvil.
+
+HALLAZGOS P2
+
+A07. ACCESIBILIDAD Y VALIDACIÓN LOCAL INCOMPLETAS
+Confirmado en producto con build integrado; revisión transversal de código.
+Archivos: movil/src/views/ProductForm.vue y productForm.ts;
+formularios en movil/src/views y api/src/main/resources/templates.
+Nombre con espacios seguido de blur: 0 avisos. Al enviar: 4 errores, 0 inputs con
+aria-invalid=true, 0 inputs vinculados mediante aria-describedby, foco permaneció
+en Guardar producto. No hay validación al salir del campo ni contadores visibles.
+Corrección: estado touched/submitted, validación al salir y al corregir un campo
+ya inválido, IDs únicos, required/aria-required según proceda, aria-invalid solo
+tras validar, aria-describedby a ayuda/error, texto e indicador no solo color.
+En envío inválido mostrar resumen y llevar foco al primer campo incorrecto.
+Usar avisos que indiquen cómo corregir. Contadores en descripciones y motivos.
+No convertir cada pulsación en un anuncio agresivo de lector de pantalla.
+
+A08. OPERADOR VE CREAR PRODUCTO
+Confirmado con sesión OPERADOR simulada; no se probó escritura contra servidor.
+Archivo: movil/src/views/Catalog.vue:155.
+El botón usa v-if=inventory sin condición admin. Aparece aunque el formulario
+interior bloquea guardar. La API revisada exige ADMIN para escritura.
+Es un defecto de UX/consistencia, no evidencia de escalada de permisos.
+Corrección: ocultar acción administrativa al OPERADOR y probar interfaz y API
+por separado con cuentas reales o fixtures de integración.
+
+A09. SERVICIOS Y TOTALES: LÍMITES Y DECIMALES NO UNIFORMES
+Riesgo confirmado por lectura, resultado HTTP pendiente de reproducción aislada.
+ServicioRequest y ServicioService validan signo/escala pero no máximo; la columna
+servicios.precio es NUMERIC(12,2). Un importe mayor puede llegar a persistencia y
+terminar en error interno en vez de error accionable del campo precio.
+VentaService limita el precio unitario, pero multiplica cantidades y suma sin
+comprobar límites de subtotal/total NUMERIC(14,2). También redondea importes a
+dos decimales con HALF_UP mientras otros formularios rechazan más decimales.
+Archivos: servicios/service/ServicioService.java:109-120; servicios/dto/ServicioRequest.java;
+ventas/service/VentaService.java:166-184,427-434; migraciones V4 y V5.
+Corrección: límites consistentes por columna, precio/cantidad/subtotal/total;
+política decimal explícita e igual entre web/REST/Vue. Probar en Testcontainers,
+no forzar errores ni grandes operaciones en la base compartida.
+
+A10. SERIALIZACIÓN Y EDICIÓN DE COMPRAS PIERDEN INFORMACIÓN ÚTIL
+Confirmado en código; mutación real no ejecutada.
+Compras.vue:74 restablece seriales a vacío al editar. CompraController hace lo
+mismo y la plantilla advierte que hay que reescribirlos; CompraLineaResponse
+devuelve cantidad de seriales, no sus valores. El usuario no debería reingresar
+información guardada solo para cambiar proveedor o referencia.
+Además, TiendaService.guardarLineas emite errores con varianteId/cantidad/seriales
+sin índice; Vue espera lineas.N.campo y desktop los asigna a lineas[0].
+Un error en segunda fila puede no aparecer allí o marcar la primera.
+Corrección: conservar seriales existentes al editar o devolverlos dentro del
+contrato protegido; errores con ruta exacta de fila. Validar longitud de serial
+(columna VARCHAR(120)), duplicados y nulos antes de recepción. Probar dos líneas.
+
+A11. DESCARTES Y CAMBIOS DE ESTADO
+Confirmado por lectura de rutas y callbacks.
+ProductForm/Compras/Variantes no tienen guard de salida por ruta o recarga.
+ModalDialog solo intercepta sus propios cierres; App beforeunload protege venta
+incierta, no formularios de producto/compra. Atrás/recarga puede perder datos.
+Compras.vue:cambiarEstado cancela una compra inmediatamente sin confirmación.
+Corrección: proteger navegación/recarga con cambios sin guardar, sin bloquear
+una navegación posterior a guardado exitoso. Confirmación con nombre/ID y efecto
+para cancelar; no pedir confirmación para toda acción reversible trivial.
+
+A12. RED ERRORES Y PÁGINAS INEXISTENTES
+Confirmado por lectura; red real/500 real no ejecutados.
+movil/src/api.ts:raw no implementa tiempo máximo. Una solicitud que no termina
+puede mantener busy y modal bloqueados indefinidamente. Los mensajes mezclan
+JSON/CSRF/integración con instrucciones al usuario. El router de main.ts redirige
+silenciosamente cualquier ruta desconocida a Inicio. No se encontró plantilla
+dedicada de error 404/500 en templates.
+Corrección: timeout controlado con cancelación; GET puede ofrecer Reintentar.
+En mutaciones un timeout NO demuestra que no se guardó: conservar payload y
+clave, consultar estado antes de repetir y no reenviar automáticamente.
+Distinguir 401, permiso 403 y CSRF; ruta inexistente con Inicio/Volver; no mostrar
+stacktraces. Avisos técnicos al log seguro, instrucciones claras al usuario.
+
+A13. CELULAR POR IP HTTP Y GENERACIÓN DE UUID
+Riesgo de compatibilidad identificado en código y contrastado con documentación;
+no se ejecutó en un teléfono físico.
+movil/src/cart.ts:10 y compras.ts:40 llaman directamente crypto.randomUUID().
+Este método requiere contexto seguro; localhost es una excepción, una IP LAN
+por HTTP normalmente no lo es. La emulación localhost no detecta este caso.
+Puede impedir iniciar componentes antes de mostrar un aviso de conexión.
+Corrección: comprobar disponibilidad y usar una implementación segura de UUID
+con crypto.getRandomValues cuando proceda, o servir la demostración por HTTPS.
+No usar Math.random ni desactivar seguridad del navegador como solución.
+HTTPS sigue siendo necesario para proteger credenciales fuera del equipo local.
+Probar URL real del dispositivo y modo sin conexión, no solo viewport de escritorio.
+
+REGLAS DE CAMPOS PARA ESTE PROYECTO
+- Nombre de producto/modelo/SKU: deben aceptar V6 Pro, Bluetooth 5.1, guiones y
+  caracteres válidos del negocio. No aplicar una expresión de solo letras.
+- Nombre de persona/proveedor: admitir acentos, apóstrofos, guiones y razones
+  sociales. Normalizar espacios; no borrar caracteres en silencio. Tener letras
+  únicamente no constituye seguridad contra XSS o inyección.
+- Cantidades: enteros con rango; dinero: formato definido, dos decimales y límites
+  consistentes. inputmode orienta el teclado, NO valida por sí solo.
+- Teléfonos/documentos futuros: texto o tel, inputmode adecuado; conservar ceros
+  iniciales. type=number corresponde a cantidades, no a cualquier identificador.
+- Descripción/motivo: maxlength, contador y caracteres normales; salida escapada.
+- Validar siempre servidor y cliente. La interfaz no sustituye permisos ni SQL
+  parametrizado. No declarar WCAG AA sin una evaluación completa.
+
+ORDEN DE CORRECCIÓN PROPUESTO
+1. A01-A06: pérdidas de acción/datos, modal y mensajes que ocultan fallos.
+2. A07-A08: errores visibles/accesibles y acciones correctas por rol.
+3. A09-A10: casos límite del servidor, seriales y errores de líneas.
+4. A11-A13: navegación, red, rutas y prueba real en celular.
+5. Pruebas de regresión puntuales de cada caso; compilación integrada final,
+   validación cruzada web/móvil y capturas reales. No basta conservar la cifra
+   anterior de 69/52 pruebas: estos casos no estaban cubiertos por ella.
+
+FUENTES DE CRITERIOS
+W3C WAI, ARIA21 (identificación accesible de errores):
+https://www.w3.org/WAI/WCAG21/Techniques/aria/ARIA21
+WHATWG, HTML input (number no es apropiado para todo identificador numérico):
+https://html.spec.whatwg.org/dev/input.html
+MDN, Crypto.randomUUID y contextos seguros:
+https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID
+https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts

@@ -12,5 +12,7 @@ public interface MovimientoRepository
 
     List<MovimientoInventario> findByProductoIdOrderByIdDesc(Long productoId);
 
+    List<MovimientoInventario> findByProductoIdAndUsuarioIdOrderByIdDesc(Long productoId, Long usuarioId);
+
     long countByProductoId(Long productoId);
 }

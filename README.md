@@ -42,4 +42,4 @@ GitHub Actions verifica Java, ejecuta las pruebas y construye la imagen en pushe
 ## Estado y límites
 Verificación local del 19 de noviembre de 2026: 39 pruebas correctas en una copia aislada; imagen construida y arrancada contra PostgreSQL temporal, con salud UP y API protegida. Esto no sustituye la ejecución del workflow remoto ni valida cambios posteriores.
 
-Render tiene una plantilla revisable, todavía sin despliegue. Gitea y su runner se montan localmente con persistencia; su workflow verifica API y worker antes de construir imágenes. No se implementan pagos, facturación electrónica legal, múltiples negocios o anulaciones. Consultar `docs/DEMO_PARCIAL.md` y `docs/ENTREGA_DEVOPS.md` para evidencia y pendientes.
+Render tiene una plantilla revisable, todavía sin despliegue. Gitea y su runner se montan localmente con persistencia; su workflow verifica API y worker antes de construir imágenes. No se implementan pagos, facturación electrónica legal, agendas ni múltiples negocios. La anulación de ventas se incorporó con V18. Consultar `docs/DEMO_PARCIAL.md`, `docs/ENTREGA_DEVOPS.md` y `docs/ESTADO_FINAL_PARA_DOCUMENTACION.md` para evidencia y pendientes.

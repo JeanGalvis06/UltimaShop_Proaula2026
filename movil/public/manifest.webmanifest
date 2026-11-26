@@ -1,0 +1,7 @@
+{
+  "id": "/movil/", "name": "Ultima Shop Móvil", "short_name": "Ultima Shop",
+  "description": "Gestión móvil de inventario, ventas y servicios",
+  "lang": "es-CO", "start_url": "/movil/#/dashboard", "scope": "/movil/",
+  "display": "standalone", "background_color": "#f2f5f9", "theme_color": "#123c61",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

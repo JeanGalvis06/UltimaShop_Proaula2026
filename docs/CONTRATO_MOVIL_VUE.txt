@@ -1,0 +1,28 @@
+ULTIMA SHOP - INTEGRACION VUE MOVIL
+
+Nuevas rutas JSON aditivas:
+GET /api/auth/csrf -> token,headerName,parameterName; publico; Cache-Control no-store.
+GET /api/auth/me -> id,username,nombre,rol; autenticado; rol ADMIN u OPERADOR.
+
+Se conservan POST /login y POST /logout y la autenticacion web de Spring Security.
+Login usa formulario username,password y el parametro CSRF obtenido. Los 302 y
+las respuestas HTML no prueban acceso: comprobar siempre GET /api/auth/me.
+Vue usa redirect manual para evitar seguir una ruta del backend dentro de Vite.
+Despues de login se renueva CSRF; cada mutacion envia el header y cookies.
+Logout tambien se confirma con /me=401. No hay JWT ni contrasenas en el cliente.
+
+Desarrollo: Vue http://localhost:5174/movil/ y prefijo /backend, con proxy configurable
+por API_PROXY_TARGET (por defecto a la API integrada de 8090).
+Produccion: build servido bajo /movil/ en el mismo origen que la API; prefijo vacio.
+La ruta /movil/ reenvia a /movil/index.html; los recursos estaticos pueden leerse
+sin login, pero ninguna ruta comercial se vuelve publica.
+
+Pruebas nuevas con PostgreSQL Testcontainers: 4 casos; junto con la regresion,
+43 pruebas de backend correctas. Ninguna prueba limpia la base de desarrollo.
+Las pruebas comprueban la rotacion real de CSRF, 403 sin token, 403 con token
+anterior, escritura valida, identidad sin hash, cierre, credenciales invalidas
+y permisos ADMIN/OPERADOR.
+
+El dashboard local usa fuente tablas. No requiere ejecutar el worker para mostrar
+ventas e inventario reales. Si se elige fuente worker, conectar ese worker al
+entorno correspondiente y comprobar sus proyecciones; no inventar sus resultados.

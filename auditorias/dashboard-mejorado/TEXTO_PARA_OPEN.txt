@@ -1,0 +1,45 @@
+Continúa en C:\Jean_Project\Proaula_2026. Jean autorizó mejorar el dashboard
+tomando como referencia dashboard-mejorado.zip, además de corregir la auditoría
+de funciones y avisos que ya se preparó.
+
+Lee primero:
+auditorias/funciones-avisos/AUDITORIA_FUNCIONES_Y_AVISOS_2026-11-25.txt
+auditorias/dashboard-mejorado/ANALISIS_Y_VALIDACION.txt
+
+El código adaptado está en auditorias/dashboard-mejorado/propuesta/ con las
+rutas de destino. Original de Claude en original_claude/; no copiarlo tal cual.
+NO reemplaces app.css completo. Usa dashboard-auditado.css, ya enlazado desde
+la vista propuesta. Integra DashboardPresentacion y el atributo dashboardVista
+del controlador. Contrasta BASE_ANALIZADA.json con tu versión y haz merge si
+ya modificaste los archivos: no sobrescribas correcciones de seguridad o modales.
+
+Implementa la mejora en escritorio Y Vue manteniendo una API/base y los servicios
+compartidos. El ZIP solo traía escritorio; se preparó también Dashboard.vue.
+Conserva alertas prioritarias, hoy frente a acumulado, ticket, capital, actividad
+y gráficas con texto equivalente. No agregues cifras, porcentajes de crecimiento
+ni filtros de periodos que el backend no suministre.
+
+Integra la corrección del total diario: ingresosHoy debe sumar totales confirmados
+después de descuentos. La composición productos/servicios permanece bruta y se
+etiqueta así. Incluye ResumenDashboardDescuentoTest y verifica concordancia con
+las ventas del día. No uses solo las últimas cinco para calcular el total.
+
+No confundas alertas de productos con referencias/variantes por reponer. Revisa
+el conteo de referencias inactivas. Muestra pérdidas, ausencia de datos, decimales
+y ventas históricas sin costo con honestidad. Mantén dashboard.fuente=tablas
+para esta integración; no cambies worker ni el contrato de eventos.
+
+Prioriza A01-A06 de la auditoría de funciones antes del retoque visual. Luego
+integra el dashboard y completa los demás avisos/validaciones. Conserva código
+de servicio generado por servidor y permisos ADMIN/OPERADOR. Todos los botones
+que se llamen Crear/Nueva deben abrir su ventana; las acciones de consulta pueden
+navegar. No añadas querys sin que la vista de destino los procese.
+
+Ejecuta pruebas pertinentes y compilación integrada; revisa escritorio completo
+y móvil con sesión REAL. Prueba cero ventas, descuentos, pérdida, importes grandes,
+referencias inactivas, ADMIN/OPERADOR, ventanas y errores de consulta. Entrega
+capturas reales y resultados, distinguiéndolos de los previews simulados incluidos.
+
+No borres datos/volúmenes, no modifiques migraciones aplicadas, worker/ ni infra/;
+no hagas commit, push, publicación ni despliegue. Reinicia solo esta API si hace
+falta para validar. Informa por ID de auditoría qué corregiste y qué queda pendiente.

@@ -1,5 +1,6 @@
 # Carga la configuracion privada de Brevo (.env.brevo) como variables de entorno del proceso.
-# No imprime valores. Fuerza MAIL_ENABLED=false para NO enviar correos reales todavia.
+# No imprime valores. MAIL_ENABLED queda false por defecto; solo se habilita si el archivo
+# o la sesion lo indican expresamente.
 #
 # Uso (importantisimo: punto inicial para que las variables queden en tu sesion):
 #     . .\cargar-brevo.ps1
@@ -17,14 +18,17 @@ if (-not (Test-Path -LiteralPath $ruta)) {
 # Solo se aceptan estas claves; cualquier otra se ignora con aviso (sin mostrar su valor).
 $permitidas = @(
     'BREVO_API_KEY',
+    'BREVO_API_URL',
     'MAIL_FROM_EMAIL',
     'MAIL_FROM_NAME',
     'APP_BASE_URL',
     'MAIL_ENABLED'
 )
 
+# Un valor ya presente en la sesion tiene prioridad sobre el archivo.
 $cargadas = @()
 $omitidas = @()
+$yaEnSesion = @()
 
 foreach ($linea in (Get-Content -LiteralPath $ruta)) {
     if ([string]::IsNullOrWhiteSpace($linea)) { continue }
@@ -50,16 +54,24 @@ foreach ($linea in (Get-Content -LiteralPath $ruta)) {
         $valor = $valor.Substring(1, $valor.Length - 2)
     }
 
+    if (-not [string]::IsNullOrWhiteSpace([System.Environment]::GetEnvironmentVariable($clave, 'Process'))) {
+        $yaEnSesion += $clave
+        continue
+    }
     [System.Environment]::SetEnvironmentVariable($clave, $valor, 'Process')
     $cargadas += $clave
 }
 
-# Decision explicita: pase lo que diga el archivo, NO habilitar envios reales todavia.
-[System.Environment]::SetEnvironmentVariable('MAIL_ENABLED', 'false', 'Process')
+if ([string]::IsNullOrWhiteSpace([System.Environment]::GetEnvironmentVariable('MAIL_ENABLED', 'Process'))) {
+    [System.Environment]::SetEnvironmentVariable('MAIL_ENABLED', 'false', 'Process')
+}
 
 Write-Output "Variables cargadas (sin valores): $($cargadas -join ', ')"
+if ($yaEnSesion.Count -gt 0) {
+    Write-Output "Valores explicitos conservados en la sesion (sin valores): $($yaEnSesion -join ', ')"
+}
 if ($omitidas.Count -gt 0) {
     Write-Warning "Claves no permitidas ignoradas: $($omitidas -join ', ')"
 }
-Write-Output 'MAIL_ENABLED = false (forzado por el cargador; sin envios reales).'
+Write-Output "MAIL_ENABLED = $([System.Environment]::GetEnvironmentVariable('MAIL_ENABLED','Process'))"
 Write-Output 'Para que persistan en tu sesion, invoca el script con punto: . .\cargar-brevo.ps1'

@@ -1,0 +1,23 @@
+# Worker local para la base remota de Render. Broker local, vhost aislado.
+name: ultimashop-cloud-worker
+services:
+  worker-render:
+    image: ultimashop-worker:local
+    restart: unless-stopped
+    environment:
+      DB_URL: ${RENDER_DB_URL:?Configurar URL JDBC externa privada}
+      DB_USER: ${RENDER_DB_USER:?Configurar usuario remoto}
+      DB_PASSWORD: ${RENDER_DB_PASSWORD:?Configurar password remoto}
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBIT_USER:?Configurar usuario broker local}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?Configurar password broker local}
+      SPRING_RABBITMQ_VIRTUAL_HOST: ultimashop-render
+      SERVER_PORT: "8082"
+    ports:
+      - "127.0.0.1:8083:8082"
+    networks:
+      - broker-local
+networks:
+  broker-local:
+    external: true
+    name: ultimashop-local-dev_default

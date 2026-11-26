@@ -6,7 +6,7 @@
         <div>
             <span class="eyebrow">CATÁLOGO DE SERVICIOS</span>
             <h1 id="servicio-form-titulo" th:text="${modo == 'crear'} ? 'Nuevo servicio' : 'Editar servicio'">Nuevo servicio</h1>
-            <p>El nombre es obligatorio y el precio fijo no puede ser negativo. Se guarda con dos decimales.</p>
+            <p>Define el nombre, la tarifa por período y la frecuencia de renovación manual.</p>
         </div>
         <div class="heading-actions">
             <a class="secondary" th:href="@{/servicios}">Volver a servicios</a>
@@ -19,6 +19,7 @@
         <div class="panel-body">
             <form th:action="${modo == 'crear'} ? @{/servicios/nuevo} : @{/servicios/{id}/editar(id=${servicioId})}"
                   th:object="${servicioForm}" method="post" class="formulario">
+                <input type="hidden" name="volver" th:value="${volver}">
                 <div class="fields">
                     <label>
                         <span>Nombre *</span>
@@ -26,7 +27,7 @@
                         <small class="aviso-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
                     </label>
                     <label>
-                        <span>Precio *</span>
+                        <span>Tarifa por período (COP) *</span>
                         <input type="number" th:field="*{precio}" min="0" step="0.01" required>
                         <small class="aviso-campo" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></small>
                     </label>
@@ -37,15 +38,18 @@
                         <small class="aviso-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></small>
                     </label>
                 </div>
+                <label>Período de la tarifa
+                    <select th:field="*{periodicidad}"><option value="DIARIA">Diaria</option><option value="SEMANAL">Semanal</option><option value="MENSUAL">Mensual</option><option value="ANUAL">Anual</option></select>
+                </label>
                 <div class="form-actions">
-                    <a class="secondary" th:href="@{/servicios}">Cancelar</a>
-                    <button class="primary" type="submit"
+                    <a class="secondary" th:href="@{/servicios}" data-modal-close>Cancelar</a>
+                    <button class="primary" type="submit" data-bloquear-envio
                             th:text="${modo == 'crear'} ? 'Crear servicio' : 'Guardar cambios'">Crear servicio</button>
                 </div>
             </form>
         </div>
         <div class="panel-foot">
-            <span>Los servicios activos pueden agregarse a una venta.</span>
+            <span>Los planes activos se utilizan para registrar suscripciones y rentas.</span>
             <span>Desactivar un servicio no elimina su historial.</span>
         </div>
     </section>

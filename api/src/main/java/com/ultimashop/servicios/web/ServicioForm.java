@@ -20,6 +20,10 @@ public class ServicioForm {
     @DecimalMin(value = "0", message = "El precio no puede ser negativo.")
     private BigDecimal precio;
 
+    private String periodicidad = "MENSUAL";
+    public String getPeriodicidad() { return periodicidad; }
+    public void setPeriodicidad(String periodicidad) { this.periodicidad = periodicidad; }
+
     public String getNombre() {
         return nombre;
     }

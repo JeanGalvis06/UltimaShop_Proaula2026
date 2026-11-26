@@ -1,0 +1,71 @@
+ULTIMA SHOP — GUÍA SENCILLA DEL EQUIPO
+Integrantes: Jean Galvis, Bryan Pedroza y Lewis.
+
+QUÉ CONSTRUIREMOS
+Gestor web para emprendedores con Java 21, Spring Boot, Maven y PostgreSQL. Servirá para el taller DevOps y Proaula. No es una tienda en línea. Primer prototipo para un negocio y datos ficticios; no exponerlo con datos reales sin autenticación y permisos.
+
+MÓDULOS
+Dashboard: ventas del día, ingresos de servicios, alertas de stock y actividad reciente.
+Ventas: productos y servicios en una venta, total calculado por el servidor e historial.
+Inventario: productos con costo, precio, stock y mínimo; entradas y ajustes con motivo.
+Servicios: nombre y precio fijo; la prestación se registra en una venta. Inicialmente no consume productos.
+Movimientos: entradas, salidas y ajustes con fecha, cantidad y motivo.
+Fuera del primer alcance: pagos en línea, facturación electrónica legal, agendas, múltiples negocios y anulaciones de ventas. El comprobante es interno y académico.
+
+JEAN — APLICACIÓN LOCAL Y API
+1. Crear proyecto, PostgreSQL y migraciones.
+2. Implementar productos y servicios con validaciones.
+3. Implementar entradas, ajustes e historial de movimientos.
+4. Implementar venta: consultar precios, calcular total y comprobar stock en el servidor.
+5. Guardar venta, descuento de stock, salida y fila outbox juntos en una transacción. Controlar ventas concurrentes para impedir stock negativo.
+6. Crear interfaz sencilla de los cinco módulos y API de consultas del dashboard.
+7. Integrar y ensayar la demostración desde su PC.
+Entrega: aplicación local, migraciones, datos de prueba y contrato de API/evento. No asumir también el trabajo de pipeline o worker de los compañeros.
+
+BRYAN — REPOSITORIO Y ENTREGA
+1. Preparar Gitea, permisos, ramas y runner de Gitea Actions.
+2. Crear Dockerfiles compatibles con API y worker reales.
+3. Crear compose.yaml con API, worker, PostgreSQL y RabbitMQ; usar volúmenes y comprobaciones de salud.
+4. Crear pipeline: Maven verify -> construir imágenes -> publicar por etiqueta de commit. Detener entrega si fallan pruebas.
+5. Preparar Render desde imagen preconstruida y activar despliegue explícitamente por API o deploy hook tras aprobación. No asumir integración nativa con Gitea.
+6. Dejar el entorno integrado en el PC de Jean y documentar arranque, parada y recuperación sin borrar datos.
+Entrega: Dockerfiles, Compose, workflow, .env.example sin secretos, README y evidencia real del pipeline y despliegue. Lo no completado se informa como pendiente.
+
+LEWIS — RABBITMQ Y TAREAS ASÍNCRONAS
+1. Crear worker Java con Spring AMQP.
+2. Configurar exchange durable topic ultima.events, routing key venta.registrada y colas durables independientes ultima.comprobantes y ultima.dashboard.
+3. Implementar publicador outbox con confirmación de publicación; empezar con una instancia de publicador.
+4. Consumidor de comprobantes: crear registro interno consultable por Jean; PDF opcional para después.
+5. Consumidor de dashboard: actualizar resumen diario de ventas e ingresos de productos y servicios. Alertas de stock y últimos movimientos salen de las tablas operativas de Jean.
+6. Deduplicar por consumidor y eventId. Guardar resultado y marca juntos antes del acknowledgement; no descontar stock de nuevo.
+7. Añadir reintentos limitados, cola de errores y pruebas de caída/recuperación.
+Entrega: worker, migraciones propias, configuración RabbitMQ, pruebas y README.
+
+ACUERDOS COMUNES
+- Repositorio ultima-shop: api/ (Jean), worker/ (Lewis), infra/ y pipeline (Bryan). No mover código ajeno sin coordinar.
+- Jean administra migraciones comerciales y outbox; Lewis entrega migraciones de comprobantes, resumen y processed_events. Coordinar números de migración antes de integrar.
+- Rutas propuestas: /api/productos, /api/servicios, /api/ventas, /api/movimientos, /api/dashboard, /api/ventas/{id}/comprobante y /actuator/health.
+- POST /api/ventas recibe tipo PRODUCTO o SERVICIO, id y cantidad. El servidor consulta precios y calcula importes; no confía en totales del navegador. Dinero con precisión decimal, no punto flotante; cantidades de productos enteras. Una venta confirmada es inmutable inicialmente.
+- Evento VentaRegistrada v1: eventId UUID, eventType, schemaVersion, occurredAt UTC, ventaId, total, totalProductos, totalServicios y moneda COP. Importes como cadenas decimales. El comprobante puede consultar el detalle inmutable en PostgreSQL con permiso de lectura.
+- Jean guarda el evento outbox junto con la venta. Lewis lo publica; la entrega puede repetirse. Cada consumidor necesita su propia marca para evitar efectos duplicados.
+- El resumen del dashboard es eventual: puede tardar tras confirmar una venta. Venta y stock no esperan a RabbitMQ.
+- Sin secretos en Git. Base y broker persistentes. Bryan documenta el alojamiento del broker; no presentar RabbitMQ como servicio administrado nativo de Render.
+
+ORDEN PARA TRABAJAR
+Primero: acordar contratos y repositorio entre los tres.
+En paralelo: Jean hace producto/venta; Bryan entorno/CI; Lewis consumidores con evento de ejemplo.
+Integrar: venta -> outbox -> RabbitMQ -> comprobante y resumen.
+Completar: servicios, interfaz, pruebas, despliegue y ensayo.
+
+DEMOSTRACIÓN DESDE EL PC DE JEAN
+1. Producto con 10 unidades.
+2. Venta de 2 unidades y un servicio.
+3. Stock queda en 8 y aparece salida de 2, con total correcto.
+4. Mostrar comprobante y resumen actualizado.
+5. Parar worker y registrar otra venta; debe conservarse.
+6. Reactivar worker y verificar procesamiento pendiente sin duplicados.
+7. Bryan muestra pipeline real y despliegue si se completó.
+
+INFORME Y EXPOSICIÓN
+Jean: problema, módulos, API y flujo local. Bryan: Git/Gitea, Docker, CI/CD y Render. Lewis: eventos, RabbitMQ y recuperación. Cada uno escribe y revisa sus temas; introducción, conclusiones y mapa conceptual se revisan entre los tres. Aproximadamente 4,5 minutos cada uno y 1,5 para apertura, transiciones y cierre.
+Adjuntar la guía original a las IA para comprobar preguntas exactas. El informe es diseño e investigación; no atribuir ejecuciones sin evidencia. Completar docente, grupo y nombre completo de Lewis.

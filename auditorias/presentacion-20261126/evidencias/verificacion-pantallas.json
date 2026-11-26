@@ -1,0 +1,161 @@
+{
+  "fecha": "2026-11-26T07:23:50.022Z",
+  "fuente": "API real y PostgreSQL compartida; sesión Emprendedor existente; sin envíos de formularios ni cambios de datos",
+  "resultados": [
+    {
+      "nombre": "login-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 0
+    },
+    {
+      "nombre": "registro-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 0
+    },
+    {
+      "sesion": "real",
+      "rol": "EMPRENDEDOR"
+    },
+    {
+      "nombre": "dashboard-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 0
+    },
+    {
+      "formulario": "venta",
+      "ancho": 978,
+      "documento": 978,
+      "campos": 9
+    },
+    {
+      "nombre": "venta-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 1
+    },
+    {
+      "formulario": "producto",
+      "ancho": 978,
+      "documento": 978,
+      "campos": 14
+    },
+    {
+      "nombre": "producto-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 1
+    },
+    {
+      "formulario": "pedido",
+      "ancho": 978,
+      "documento": 978,
+      "campos": 8
+    },
+    {
+      "nombre": "pedido-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 1
+    },
+    {
+      "formulario": "plan",
+      "ancho": 978,
+      "documento": 978,
+      "campos": 4
+    },
+    {
+      "nombre": "plan-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 1
+    },
+    {
+      "formulario": "suscripcion",
+      "ancho": 978,
+      "documento": 978,
+      "campos": 4
+    },
+    {
+      "nombre": "suscripcion-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 1
+    },
+    {
+      "nombre": "dashboard-vue-escritorio",
+      "ancho": 1440,
+      "documento": 1440,
+      "dialogos": 0
+    },
+    {
+      "nombre": "dashboard-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 0
+    },
+    {
+      "nombre": "ventas-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 0
+    },
+    {
+      "nombre": "ventas-formulario-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 1
+    },
+    {
+      "nombre": "inventario-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 0
+    },
+    {
+      "nombre": "inventario-formulario-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 1
+    },
+    {
+      "nombre": "pedidos-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 0
+    },
+    {
+      "nombre": "pedidos-formulario-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 1
+    },
+    {
+      "nombre": "servicios-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 0
+    },
+    {
+      "nombre": "servicios-formulario-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 1
+    },
+    {
+      "nombre": "plan-anual-formulario-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 1
+    },
+    {
+      "nombre": "registro-movil",
+      "ancho": 390,
+      "documento": 390,
+      "dialogos": 0
+    }
+  ],
+  "errores": []
+}

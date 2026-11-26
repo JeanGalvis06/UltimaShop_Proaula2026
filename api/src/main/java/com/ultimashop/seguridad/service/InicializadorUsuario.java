@@ -40,6 +40,9 @@ public class InicializadorUsuario {
             LOG.warn("No se creó usuario inicial: defina APP_ADMIN_USERNAME y APP_ADMIN_PASSWORD.");
             return;
         }
+        if (!"admin".equals(username.trim())) {
+            throw new IllegalStateException("El único usuario administrador permitido es admin.");
+        }
         if (password.length() < 8) {
             throw new IllegalStateException("APP_ADMIN_PASSWORD debe tener al menos 8 caracteres.");
         }
@@ -47,7 +50,7 @@ public class InicializadorUsuario {
             LOG.info("El usuario inicial ya existe; su contraseña no se modificó.");
             return;
         }
-        String nombreFinal = nombre == null || nombre.isBlank() ? username.trim() : nombre.trim();
+        String nombreFinal = "Admin Demo";
         if (nombreFinal.length() > 120) {
             nombreFinal = nombreFinal.substring(0, 120);
         }

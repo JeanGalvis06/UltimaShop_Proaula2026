@@ -1,5 +1,6 @@
 package com.ultimashop.inventario.domain;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -56,6 +57,18 @@ public class MovimientoInventario {
 
     @Column(name = "usuario_nombre", length = 100)
     private String usuarioNombre;
+
+    @Column(name = "variante_id", insertable = false, updatable = false)
+    private Long varianteId;
+
+    @Column(name = "compra_id", insertable = false, updatable = false)
+    private Long compraId;
+
+    @Column(name = "costo", insertable = false, updatable = false, precision = 16, scale = 2)
+    private BigDecimal costo;
+
+    @Column(name = "clase", insertable = false, updatable = false, length = 30)
+    private String clase;
 
     protected MovimientoInventario() {
     }
@@ -126,5 +139,21 @@ public class MovimientoInventario {
 
     public String getUsuarioNombre() {
         return usuarioNombre;
+    }
+
+    public Long getVarianteId() {
+        return varianteId;
+    }
+
+    public Long getCompraId() {
+        return compraId;
+    }
+
+    public BigDecimal getCosto() {
+        return costo;
+    }
+
+    public String getClase() {
+        return clase;
     }
 }

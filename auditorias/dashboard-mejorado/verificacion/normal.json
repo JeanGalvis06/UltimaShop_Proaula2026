@@ -1,0 +1,48 @@
+{
+  "zonaHoraria": "America/Bogota",
+  "ventasHoy": 2,
+  "ingresosHoy": "5500",
+  "ingresosProductos": "6000",
+  "ingresosServicios": "0",
+  "productosStockBajo": [
+    {
+      "id": 1,
+      "codigo": "V6-AZUL",
+      "nombre": "Intercomunicador V6",
+      "stockActual": 0,
+      "stockMinimo": 3,
+      "precio": "450000",
+      "costo": "300000",
+      "activo": true
+    }
+  ],
+  "ultimosMovimientos": [],
+  "ventasRecientes": [
+    {
+      "id": 9,
+      "fechaUtc": "2026-11-25T15:00:00Z",
+      "fecha": "25/11/2026 10:00",
+      "estado": "CONFIRMADA",
+      "total": "5500",
+      "totalProductos": "6000",
+      "totalServicios": "0",
+      "moneda": "COP",
+      "usuarioNombre": "Auditoría simulada",
+      "items": [],
+      "cliente": "Cliente ficticio",
+      "referencia": "DEMO",
+      "descuento": "500",
+      "costoTotal": "2000",
+      "ganancia": "3500",
+      "costoRegistrado": true
+    }
+  ],
+  "valorInventario": "2477458.50",
+  "unidadesDisponibles": 42,
+  "productosReponer": 3,
+  "comprasPendientes": 2,
+  "comprasRecibidas": 0,
+  "ventasTotales": "5500",
+  "gananciaTotal": "3500",
+  "margenTotal": "63.6"
+}

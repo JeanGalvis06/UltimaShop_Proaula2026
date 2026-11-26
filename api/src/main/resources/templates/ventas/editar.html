@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: pagina('Editar cabecera de venta', 'ventas', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="editar-venta-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">VENTA #<span th:text="${venta.id}">0</span></span>
+            <h1 id="editar-venta-titulo">Corregir cabecera</h1>
+            <p>Solo se puede corregir el cliente y la referencia. Los ítems, los totales y el estado no se modifican.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="secondary" th:href="@{/ventas/{id}(id=${venta.id})}">Volver al detalle</a>
+        </div>
+    </div>
+
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+
+    <section class="panel">
+        <div class="panel-body">
+            <form th:action="@{/ventas/{id}/editar(id=${venta.id})}" method="post">
+                <input type="hidden" name="volver" th:value="${volver}">
+                <div class="fields">
+                    <label class="wide">
+                        <span>Cliente</span>
+                        <input type="text" name="cliente" th:value="${venta.cliente}" maxlength="120"
+                               placeholder="Nombre del cliente o 'Mostrador'">
+                    </label>
+                    <label class="wide">
+                        <span>Referencia</span>
+                        <input type="text" name="referencia" th:value="${venta.referencia}" maxlength="120"
+                               placeholder="Ej. Pedido 123">
+                    </label>
+                </div>
+                <p class="help" th:text="'Total de la venta: $ ' + ${#numbers.formatDecimal(venta.total, 1, 2)} + '. No editable.'"></p>
+                <div class="form-actions">
+                    <button class="primary" type="submit" data-bloquear-envio>Guardar cabecera</button>
+                    <a class="secondary" th:href="@{/ventas/{id}(id=${venta.id})}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</section>
+</html>

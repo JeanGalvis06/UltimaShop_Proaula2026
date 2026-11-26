@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -68,9 +69,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
-@SpringBootTest
+@SpringBootTest(properties = "ultimashop.ventas.servicios-legacy-permitidos=true")
 @AutoConfigureMockMvc
-@WithMockUser(username = "admin", roles = "ADMIN")
+@WithMockUser(username = "emprendedor", roles = "EMPRENDEDOR")
 class ComercioIntegracionTest {
 
     @Container
@@ -97,6 +98,7 @@ class ComercioIntegracionTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private PlatformTransactionManager transactionManager;
+    @Autowired private JdbcTemplate jdbc;
 
     @BeforeEach
     void limpiarBaseDePruebas() {
@@ -108,7 +110,8 @@ class ComercioIntegracionTest {
         servicioRepository.deleteAll();
         usuarioRepository.deleteAll();
         usuarioRepository.saveAndFlush(Usuario.nuevo(
-                "admin", codificador.encode("ClaveSegura123"), "Admin Demo", Usuario.ROL_ADMIN, true));
+                "emprendedor", codificador.encode("ClaveSegura123"),
+                "Emprendedor Demo", Usuario.ROL_EMPRENDEDOR, true));
     }
 
     @Test
@@ -127,7 +130,7 @@ class ComercioIntegracionTest {
         assertEquals(new BigDecimal("60.00"), respuesta.totalProductos());
         assertEquals(new BigDecimal("50.00"), respuesta.totalServicios());
         assertEquals("COP", respuesta.moneda());
-        assertEquals("Admin Demo", respuesta.usuarioNombre());
+        assertEquals("Emprendedor Demo", respuesta.usuarioNombre());
         assertEquals(7, inventario.obtener(producto).stockActual());
 
         List<MovimientoInventario> salidas = movimientoRepository.findByProductoIdOrderByIdDesc(producto)
@@ -139,7 +142,7 @@ class ComercioIntegracionTest {
         assertEquals(-3, salida.getCambio());
         assertEquals(7, salida.getCantidadResultante());
         assertEquals(respuesta.id(), salida.getVentaId());
-        assertEquals("Admin Demo", salida.getUsuarioNombre());
+        assertEquals("Emprendedor Demo", salida.getUsuarioNombre());
 
         List<OutboxEvento> eventos = outboxRepository.findByAggregateIdOrderByIdAsc(respuesta.id());
         assertEquals(1, eventos.size());
@@ -299,10 +302,77 @@ class ComercioIntegracionTest {
                 .andExpect(content().string(containsString("Confirmar venta")));
         mockMvc.perform(get("/servicios"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Nuevo servicio")));
+                .andExpect(content().string(containsString("Nueva suscripción")));
         mockMvc.perform(get("/movimientos"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Historial general")));
+                .andExpect(content().string(containsString("Mis movimientos")));
+    }
+
+    @Test
+    void apiServiciosRechazaImportesFueraDeLimiteYAsociaElCampo() throws Exception {
+        Map<String, Object> decimales = new HashMap<>();
+        decimales.put("nombre", "Servicio con decimales");
+        decimales.put("precio", new BigDecimal("1.005"));
+        decimales.put("activo", true);
+        mockMvc.perform(post("/api/servicios")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(decimales)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.precio").value(containsString("dos decimales")));
+
+        Map<String, Object> limite = new HashMap<>();
+        limite.put("nombre", "Servicio sobre el límite");
+        limite.put("precio", new BigDecimal("10000000000"));
+        limite.put("activo", true);
+        mockMvc.perform(post("/api/servicios")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(limite)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.precio").value(containsString("límite")));
+
+        assertEquals(0, servicioRepository.count());
+    }
+
+    @Test
+    void cabeceraSeCorrigeYAnulacionDevuelveStockSinCambiarHistorial() throws Exception {
+        Long producto = crearProducto("ANU-01", "20.00", 10);
+        Long varianteId = jdbc.queryForObject("SELECT id FROM variantes WHERE producto_id=?",
+                Long.class, producto);
+        VentaResponse confirmada = ventas.confirmar(new VentaRequest(UUID.randomUUID().toString(),
+                List.of(new VentaItemRequest("PRODUCTO", producto, 2, null, new BigDecimal("20.00"), null)),
+                "Cliente original", null, BigDecimal.ZERO));
+
+        assertEquals(8, stockVariante(varianteId));
+        VentaResponse editada = ventas.editarCabecera(confirmada.id(), "Cliente corregido", "Pedido 77");
+        assertEquals("Cliente corregido", editada.cliente());
+        assertEquals("Pedido 77", editada.referencia());
+        assertEquals(confirmada.total(), editada.total());
+        assertEquals(1, editada.items().size());
+
+        VentaResponse anulada = ventas.anular(confirmada.id(), "Cancelación del cliente");
+        assertEquals("ANULADA", anulada.estado());
+        assertEquals("Cancelación del cliente", anulada.motivoAnulacion());
+        assertEquals(10, stockVariante(varianteId));
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM movimientos_inventario WHERE venta_id=? AND clase='venta_reversa'",
+                Integer.class, confirmada.id()));
+        assertEquals(1, outboxRepository.count());
+        assertEquals(confirmada.total(), anulada.total());
+        assertEquals(1, detalleRepository.findByVentaIdOrderByIdAsc(confirmada.id()).size());
+        assertThrows(VentaException.class, () -> ventas.editarCabecera(confirmada.id(), "Otro", null));
+
+        JsonNode resumen = objectMapper.readTree(mockMvc.perform(get("/api/dashboard"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(0, resumen.get("ventasHoy").asInt());
+        assertEquals(0, new BigDecimal(resumen.get("ingresosHoy").asText()).compareTo(BigDecimal.ZERO));
+    }
+
+    private int stockVariante(Long varianteId) {
+        Integer stock = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(restante), 0) FROM lotes WHERE variante_id=?", Integer.class, varianteId);
+        return stock == null ? 0 : stock;
     }
 
     private Long crearProducto(String codigo, String precio, int stock) {

@@ -1,0 +1,37 @@
+Continúa en C:\Jean_Project\Proaula_2026. Realizamos una auditoría independiente
+de formularios, avisos y manejo de errores sin modificar tu proyecto ni su base.
+
+Lee el informe adjunto AUDITORIA_FUNCIONES_Y_AVISOS_2026-11-25.txt y el JSON
+resultados-navegador.json. Las reproducciones Vue se hicieron con build
+index-KZMTtBuY.js y API simulada; las de escritorio con app.js real aislado.
+No son pruebas de persistencia. Si ya cambiaste código, contrasta primero su
+estado para no deshacer correcciones. No repitas problemas que ya estén resueltos.
+
+Prioridad inmediata: A01-A06. Preservar estado PEDIDO al bloquear submit,
+reindexar líneas al quitar/agregar, corregir Escape al rechazar descarte,
+mostrar errores dentro del modal, respetar enviado=false y quitar el código
+editable del servicio que el backend genera automáticamente.
+
+Después completa A07-A13: validación onBlur y al enviar, mensajes accionables,
+errores accesibles con IDs únicos/aria-invalid/aria-describedby, foco al primer
+error y contadores; acciones ADMIN ocultas al OPERADOR; límites y escala de
+importes; seriales conservados al editar; rutas exactas de errores por línea;
+confirmación de cancelación de compra; protección de navegación con datos
+sin guardar; timeout sin duplicar mutaciones y 404 claro. Verifica compatibilidad
+de crypto.randomUUID al acceder desde un celular por IP HTTP.
+
+No impongas solo letras a productos, marcas o modelos. Debe aceptar V6 Pro,
+Bluetooth 5.1, nombres acentuados y razones sociales. Los identificadores
+numéricos no son cantidades. inputmode no sustituye validación del servidor.
+
+Agrega pruebas de regresión que reproduzcan cada defecto confirmado. Casos
+de overflow, rollback y concurrencia en Testcontainers/base aislada. No pruebes
+fallos destructivos ni cantidades enormes en ultimashop_dev. Para correo usa
+simulación o credenciales y destinatario ya autorizados; no lo envíes de nuevo
+solo para comprobar un mensaje. Nunca crear cuentas duplicadas.
+
+Mantén una API y una base; no modifiques migraciones aplicadas, worker/ o infra/;
+no borres datos/volúmenes ni hagas commit/push/despliegue. Corrige por etapas
+pequeñas, ejecuta pruebas pertinentes y finaliza con compilación integrada y
+recorrido real web/móvil. Reporta por ID: confirmado, corregido, prueba y
+pendiente. No declares conformidad WCAG completa ni entrega de correo sin evidencia.

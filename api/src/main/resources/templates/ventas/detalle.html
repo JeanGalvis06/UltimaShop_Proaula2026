@@ -10,11 +10,16 @@
         </div>
         <div class="heading-actions">
             <a class="primary" th:href="@{/ventas/{id}/comprobante(id=${venta.id})}">Ver comprobante</a>
+            <button class="secondary" type="button" th:if="${venta.estado == 'CONFIRMADA'}"
+                    th:data-modal-url="@{/ventas/{id}/editar(id=${venta.id})}"
+                    data-modal-titulo="Corregir cabecera">Editar cabecera</button>
+            <button class="secondary" type="button" th:if="${venta.estado == 'CONFIRMADA'}"
+                    data-dialog-open="dialogo-anular">Anular venta</button>
             <a class="secondary" th:href="@{/ventas}">Volver al historial</a>
         </div>
     </div>
 
-    <div class="banner exito" th:if="${mensaje}" role="status" th:text="${mensaje}"></div>
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
 
     <section class="stats" aria-label="Importes de la venta">
         <div class="stat">
@@ -28,14 +33,24 @@
             <small>Prestaciones registradas</small>
         </div>
         <div class="stat">
+            <div><span>Descuento</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(venta.descuento, 1, 2)}">$ 0.00</strong>
+            <small>Aplicado al subtotal</small>
+        </div>
+        <div class="stat">
             <div><span>Total de la venta</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
             <strong th:text="'$ ' + ${#numbers.formatDecimal(venta.total, 1, 2)}">$ 0.00</strong>
             <small>Calculado en servidor</small>
         </div>
         <div class="stat">
-            <div><span>Atendida por</span><i><svg class="icono"><use href="#i-grid"></use></svg></i></div>
-            <strong th:text="${venta.usuarioNombre} ?: 'Anterior al login'">—</strong>
-            <small>Usuario autenticado</small>
+            <div><span>Costo de inventario</span><i><svg class="icono"><use href="#i-inventory"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(venta.costoTotal, 1, 2)}">$ 0.00</strong>
+            <small>Costo FIFO de los lotes</small>
+        </div>
+        <div class="stat">
+            <div><span>Ganancia</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(venta.ganancia, 1, 2)}">$ 0.00</strong>
+            <small th:text="${venta.costoRegistrado} ? 'Calculada en la venta' : 'Venta anterior a costos'">Calculada en la venta</small>
         </div>
     </section>
 
@@ -49,7 +64,7 @@
         <div class="table-scroll">
             <table class="tabla">
                 <thead>
-                <tr><th>Tipo</th><th>Producto o servicio</th><th>Código</th><th>Cantidad</th><th>Precio aplicado</th><th>Subtotal</th></tr>
+                <tr><th>Tipo</th><th>Producto o servicio</th><th>SKU / código</th><th>Cantidad</th><th>Precio aplicado</th><th>Subtotal</th><th>Costo lote</th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="item : ${venta.items}">
@@ -62,22 +77,59 @@
                     <td data-label="Cantidad" th:text="${item.cantidad}">0</td>
                     <td data-label="Precio aplicado" th:text="'$ ' + ${#numbers.formatDecimal(item.precioUnitario, 1, 2)}">$ 0.00</td>
                     <td data-label="Subtotal" th:text="'$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">$ 0.00</td>
+                    <td data-label="Costo lote" th:text="${item.tipo == 'PRODUCTO'} ? '$ ' + ${#numbers.formatDecimal(item.costoSubtotal, 1, 2)} : '—'">—</td>
                 </tr>
                 </tbody>
             </table>
         </div>
         <div class="panel-foot">
-            <span>Nombre, código y precio quedaron guardados con la venta, aunque el catálogo cambie después.</span>
+            <span>Nombre, SKU y precio quedaron guardados con la venta, aunque el catálogo cambie después.</span>
+            <span>Cliente: <strong th:text="${venta.cliente} ?: 'Mostrador'">Mostrador</strong> · Referencia:
+                <strong th:text="${venta.referencia} ?: 'Sin referencia'">Sin referencia</strong> · Atendida por
+                <strong th:text="${venta.usuarioNombre} ?: 'Anterior al login'">—</strong></span>
             <span>Clave de idempotencia: <span class="sku" th:text="${venta.claveIdempotencia}"></span></span>
         </div>
     </section>
 
-    <div class="bottom-note">
+    <div class="banner error" th:if="${venta.estado == 'ANULADA'}" role="status">
+        Venta anulada el <span th:text="${venta.anuladaEn}"></span> por
+        <strong th:text="${venta.anuladaPor} ?: '—'">—</strong>.
+        Motivo: <span th:text="${venta.motivoAnulacion} ?: 'No indicado'">No indicado</span>.
+        El historial, los ítems y los totales se conservan; el stock fue devuelto.
+    </div>
+
+    <div class="bottom-note" th:if="${venta.estado == 'CONFIRMADA'}">
         <svg class="icono"><use href="#i-history"></use></svg>
         <div>
-            <strong>Venta inmutable</strong>
-            <p>En esta versión no hay edición, anulación ni borrado de ventas confirmadas.</p>
+            <strong>Historial protegido</strong>
+            <p>Los ítems y totales quedan fijos. Solo se puede corregir cliente y referencia, o anular con motivo y reversa de stock.</p>
         </div>
     </div>
+
+    <dialog class="dialog" id="dialogo-anular" th:if="${venta.estado == 'CONFIRMADA'}"
+            aria-labelledby="titulo-anular">
+        <header>
+            <div>
+                <span class="eyebrow">CONFIRMACIÓN</span>
+                <h2 id="titulo-anular">Anular venta</h2>
+            </div>
+            <button type="button" class="icon-button" data-dialog-close aria-label="Cerrar ventana">×</button>
+        </header>
+        <form th:action="@{/ventas/{id}/anular(id=${venta.id})}" method="post">
+            <input type="hidden" name="volver" th:value="@{/ventas/{id}(id=${venta.id})}">
+            <div class="panel-body">
+                <p>La venta pasará a <strong>ANULADA</strong>. Se devolverá el stock por los mismos lotes y se conservará el historial.</p>
+                <label class="wide">
+                    <span>Motivo de la anulación</span>
+                    <textarea name="motivo" maxlength="300" required
+                              placeholder="Ej. Cliente solicitó cancelación antes de la entrega"></textarea>
+                </label>
+            </div>
+            <footer>
+                <button type="button" class="secondary" data-dialog-close>Cancelar</button>
+                <button type="submit" class="primary" data-bloquear-envio>Sí, anular</button>
+            </footer>
+        </form>
+    </dialog>
 </section>
 </html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: pagina(${editando} ? 'Editar variante' : 'Nueva variante', 'variantes', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="variante-form-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">CATÁLOGO EXTENDIDO</span>
+            <h1 id="variante-form-titulo" th:text="${editando} ? 'Editar variante' : 'Nueva variante'">Nueva presentación</h1>
+            <p th:text="${editando}
+                    ? 'El producto, el seguimiento y el estado no se cambian para conservar el historial de lotes. Puedes ajustar el SKU, la descripción, el precio y el mínimo.'
+                    : 'El SKU es único. Define precio sugerido, mínimo y si el control será por cantidad o por unidad con serial.'"></p>
+        </div>
+        <div class="heading-actions"><a class="secondary" th:href="@{/variantes}">Volver a presentaciones</a></div>
+    </div>
+
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+
+    <section class="panel">
+        <form th:action="${editando} ? @{/variantes/{id}/editar(id=${varianteId})} : @{/variantes/nueva}"
+              th:object="${varianteForm}" method="post" novalidate>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="volver" th:value="${volver}">
+            <div class="form-grid">
+                <label>Producto *
+                    <input th:if="${editando}" type="hidden" th:name="'productoId'" th:value="*{productoId}">
+                    <select th:field="*{productoId}" th:disabled="${editando}" required>
+                        <option value="">Seleccione…</option>
+                        <option th:each="producto : ${productos}" th:value="${producto.id}"
+                                th:text="${producto.codigo} + ' · ' + ${producto.nombre}"></option>
+                    </select>
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('productoId')}" th:errors="*{productoId}"></small>
+                </label>
+                <label>SKU *
+                    <input th:field="*{sku}" maxlength="60" placeholder="Ej. INTERCOM-V6-NEGRO">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></small>
+                </label>
+                <label>Color
+                    <input th:field="*{color}" maxlength="120" placeholder="Ej. Negro">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></small>
+                </label>
+                <label>Versión
+                    <input th:field="*{version}" maxlength="120" placeholder="Ej. Bluetooth 5.1">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('version')}" th:errors="*{version}"></small>
+                </label>
+                <label>Presentación
+                    <input th:field="*{presentacion}" maxlength="120" placeholder="Ej. Caja individual">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('presentacion')}" th:errors="*{presentacion}"></small>
+                </label>
+                <label>Precio sugerido (COP) *
+                    <input th:field="*{precioSugerido}" type="number" min="0" step="0.01" inputmode="decimal">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('precioSugerido')}" th:errors="*{precioSugerido}"></small>
+                </label>
+                <label>Stock mínimo *
+                    <input th:field="*{stockMinimo}" type="number" min="0" step="1">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('stockMinimo')}" th:errors="*{stockMinimo}"></small>
+                </label>
+                <label>Seguimiento *
+                    <input th:if="${editando}" type="hidden" th:name="'seguimiento'" th:value="*{seguimiento}">
+                    <select th:field="*{seguimiento}" th:disabled="${editando}">
+                        <option value="cantidad">Por cantidad</option>
+                        <option value="unidad">Por unidad (serial)</option>
+                    </select>
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('seguimiento')}" th:errors="*{seguimiento}"></small>
+                </label>
+            </div>
+            <p class="nota" th:text="${editando}
+                    ? 'Las existencias y los lotes no se modifican. El SKU debe seguir siendo único entre todas las variantes.'
+                    : 'Al guardar, la variante nace sin existencias. Las unidades y su costo se registran con una compra recibida o una entrada.'"></p>
+            <div class="form-actions">
+                <a class="secondary" th:href="@{/variantes}" data-modal-close>Cancelar</a>
+                <button class="primary" type="submit" data-bloquear-envio
+                        th:text="${editando} ? 'Guardar cambios' : 'Crear variante'">Crear presentación</button>
+            </div>
+        </form>
+    </section>
+</section>
+</html>

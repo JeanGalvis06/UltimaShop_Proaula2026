@@ -9,8 +9,8 @@
                 Producto
             </h1>
             <p>
-                El precio y el costo se guardan tal como se escriben. Las existencias no se editan aquí:
-                se registran con una entrada o un ajuste.
+                El precio y el costo se guardan tal como se escriben. Al crear puedes registrar existencias
+                iniciales; al editar, las existencias se cambian solo con una entrada o una corrección.
             </p>
         </div>
         <div class="heading-actions">
@@ -33,50 +33,127 @@
             <form method="post"
                   th:action="${modo == 'crear'} ? @{/inventario/productos/nuevo} : @{/inventario/productos/{id}/editar(id=${productoId})}"
                   th:object="${productoForm}">
-                <div class="fields">
-                    <label>
-                        <span>Código *</span>
-                        <input type="text" th:field="*{codigo}" maxlength="40" required placeholder="Ej. CAFE-01">
-                        <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('codigo')}"
-                               th:errors="*{codigo}"></small>
-                    </label>
+                <input type="hidden" name="volver" th:value="${volver}">
+                <fieldset class="campos-grupo">
+                    <legend>Información básica</legend>
+                    <div class="fields">
+                        <label>
+                            <span>Código / referencia *</span>
+                            <input type="text" th:field="*{codigo}" maxlength="40" required placeholder="Ej. CAFE-01">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('codigo')}"
+                                   th:errors="*{codigo}"></small>
+                        </label>
 
-                    <label>
-                        <span>Nombre *</span>
-                        <input type="text" th:field="*{nombre}" maxlength="120" required placeholder="Ej. Café molido">
-                        <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('nombre')}"
-                               th:errors="*{nombre}"></small>
-                    </label>
+                        <label>
+                            <span>Nombre *</span>
+                            <input type="text" th:field="*{nombre}" maxlength="120" required placeholder="Ej. Café molido">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('nombre')}"
+                                   th:errors="*{nombre}"></small>
+                        </label>
 
-                    <label class="wide">
-                        <span>Descripción</span>
-                        <textarea th:field="*{descripcion}" maxlength="500" rows="3"
-                                  placeholder="Datos útiles para identificar el producto"></textarea>
-                        <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('descripcion')}"
-                               th:errors="*{descripcion}"></small>
-                    </label>
+                        <label>
+                            <span>Categoría</span>
+                            <input type="text" th:field="*{categoria}" maxlength="120" placeholder="Ej. Bebidas">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('categoria')}"
+                                   th:errors="*{categoria}"></small>
+                        </label>
 
-                    <label>
-                        <span>Costo *</span>
-                        <input type="number" th:field="*{costo}" min="0" step="0.01" required>
-                        <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('costo')}"
-                               th:errors="*{costo}"></small>
-                    </label>
+                        <label>
+                            <span>Marca</span>
+                            <input type="text" th:field="*{marca}" maxlength="120" placeholder="Ej. Ejeas">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('marca')}"
+                                   th:errors="*{marca}"></small>
+                        </label>
 
-                    <label>
-                        <span>Precio *</span>
-                        <input type="number" th:field="*{precio}" min="0" step="0.01" required>
-                        <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('precio')}"
-                               th:errors="*{precio}"></small>
-                    </label>
+                        <label>
+                            <span>Modelo</span>
+                            <input type="text" th:field="*{modelo}" maxlength="120" placeholder="Ej. V6 Pro">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('modelo')}"
+                                   th:errors="*{modelo}"></small>
+                        </label>
+                    </div>
+                </fieldset>
 
-                    <label>
-                        <span>Stock mínimo *</span>
-                        <input type="number" th:field="*{stockMinimo}" min="0" step="1" required>
-                        <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('stockMinimo')}"
-                               th:errors="*{stockMinimo}"></small>
-                    </label>
-                </div>
+                <fieldset class="campos-grupo">
+                    <legend>Características</legend>
+                    <div class="fields">
+                        <label>
+                            <span>Color</span>
+                            <input type="text" th:field="*{color}" maxlength="120" placeholder="Ej. Negro">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('color')}"
+                                   th:errors="*{color}"></small>
+                        </label>
+
+                        <label>
+                            <span>Versión</span>
+                            <input type="text" th:field="*{version}" maxlength="120" placeholder="Ej. Bluetooth 5.1">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('version')}"
+                                   th:errors="*{version}"></small>
+                        </label>
+
+                        <label>
+                            <span>Presentación</span>
+                            <input type="text" th:field="*{presentacion}" maxlength="120" placeholder="Ej. Individual o caja">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('presentacion')}"
+                                   th:errors="*{presentacion}"></small>
+                        </label>
+
+                        <label class="wide">
+                            <span>Descripción / especificaciones</span>
+                            <textarea th:field="*{descripcion}" maxlength="500" rows="3"
+                                      placeholder="Conectividad, contenido del empaque, medidas…"></textarea>
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('descripcion')}"
+                                   th:errors="*{descripcion}"></small>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="campos-grupo">
+                    <legend>Precios</legend>
+                    <div class="fields">
+                        <label>
+                            <span>Costo de compra *</span>
+                            <input type="number" th:field="*{costo}" min="0" step="0.01" required>
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('costo')}"
+                                   th:errors="*{costo}"></small>
+                        </label>
+
+                        <label>
+                            <span>Precio de venta *</span>
+                            <input type="number" th:field="*{precio}" min="0" step="0.01" required>
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('precio')}"
+                                   th:errors="*{precio}"></small>
+                        </label>
+                    </div>
+                    <p class="nota">La ganancia estimada por unidad es precio menos costo; es solo informativa.</p>
+                </fieldset>
+
+                <fieldset class="campos-grupo">
+                    <legend>Existencias</legend>
+                    <div class="fields">
+                        <label>
+                            <span>Stock mínimo *</span>
+                            <input type="number" th:field="*{stockMinimo}" min="0" step="1" required>
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('stockMinimo')}"
+                                   th:errors="*{stockMinimo}"></small>
+                        </label>
+
+                        <label th:if="${modo == 'crear'}">
+                            <span>Cantidad inicial (opcional)</span>
+                            <input type="number" th:field="*{stockInicial}" min="0" step="1" placeholder="0">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('stockInicial')}"
+                                   th:errors="*{stockInicial}"></small>
+                        </label>
+
+                        <label class="wide" th:if="${modo == 'crear'}">
+                            <span>Motivo de las existencias iniciales</span>
+                            <input type="text" th:field="*{motivoStockInicial}" maxlength="300"
+                                   placeholder="Ej. Inventario inicial contado">
+                            <small class="aviso-campo" role="alert" th:if="${#fields.hasErrors('motivoStockInicial')}"
+                                   th:errors="*{motivoStockInicial}"></small>
+                        </label>
+                    </div>
+                </fieldset>
 
                 <div class="nota" th:if="${modo == 'editar'}">
                     Stock actual: <strong th:text="${stockActual}">0</strong>.
@@ -84,8 +161,8 @@
                 </div>
 
                 <div class="form-actions">
-                    <a class="secondary" th:href="@{/inventario}">Cancelar</a>
-                    <button type="submit" class="primary"
+                    <a class="secondary" th:href="@{/inventario}" data-modal-close>Cancelar</a>
+                    <button type="submit" class="primary" data-bloquear-envio
                             th:text="${modo == 'crear'} ? 'Crear producto' : 'Guardar cambios'">Guardar</button>
                 </div>
             </form>

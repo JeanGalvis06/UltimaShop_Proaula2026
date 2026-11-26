@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/main :: pagina('Compras', 'compras', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="compras-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">INVENTARIO · COMPRAS</span>
+            <h1 id="compras-titulo">Pedidos</h1>
+            <p>Guardar o marcar un pedido no aumenta stock. Solo la recepción crea lotes, entradas y costos.</p>
+        </div>
+        <div class="heading-actions">
+            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                <button class="primary" type="button" data-modal-url="/compras/nueva" data-modal-titulo="Crear compra"><svg class="icono"><use href="#i-plus"></use></svg>Nuevo pedido</button>
+            </th:block>
+        </div>
+    </div>
+
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+
+    <section class="panel" aria-labelledby="listado-compras-titulo">
+        <div class="panel-top">
+            <div><h2 id="listado-compras-titulo">Pedidos y recepciones</h2><span class="count-badge" th:text="${#lists.size(compras)}">0</span></div>
+            <a class="text-button" th:href="@{/variantes}">Ver presentaciones →</a>
+        </div>
+        <div class="table-scroll" th:if="${!compras.isEmpty()}">
+            <table class="tabla">
+                <thead><tr><th>Compra</th><th>Proveedor</th><th>Referencia</th><th>Fecha</th><th>Ítems</th><th>Total</th><th>Estado</th><th>Detalle</th></tr></thead>
+                <tbody>
+                <tr th:each="compra : ${compras}">
+                    <td data-label="Compra"><span class="sku" th:text="'#' + ${compra.id}">#0</span></td>
+                    <td data-label="Proveedor"><strong th:text="${compra.proveedor}">Proveedor</strong></td>
+                    <td data-label="Referencia" th:text="${compra.referencia} ?: '—'">—</td>
+                    <td data-label="Fecha" th:text="${compra.fecha}"></td>
+                    <td data-label="Ítems" th:text="${#lists.size(compra.lineas)}">0</td>
+                    <td data-label="Total" th:text="'$ ' + ${#numbers.formatDecimal(compra.total, 1, 2)}">$ 0.00</td>
+                    <td data-label="Estado"><span class="pill" th:text="${compra.estado}">BORRADOR</span></td>
+                    <td class="celda-acciones" data-label="Detalle"><a class="text-button" th:href="@{/compras/{id}(id=${compra.id})}">Abrir →</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${compras.isEmpty()}">
+            <h3>Todavía no hay pedidos</h3>
+            <p>Registra un borrador, márcalo como pedido y recíbelo cuando llegue la mercancía.</p>
+        </div>
+    </section>
+</section>
+</html>

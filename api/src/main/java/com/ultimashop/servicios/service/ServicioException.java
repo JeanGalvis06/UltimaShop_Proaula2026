@@ -10,6 +10,10 @@ public class ServicioException extends ErrorComun {
         super(status, mensaje);
     }
 
+    public ServicioException(HttpStatus status, String mensaje, java.util.Map<String, String> campos) {
+        super(status, mensaje, campos);
+    }
+
     public static ServicioException noEncontrado(Long id) {
         return new ServicioException(HttpStatus.NOT_FOUND,
                 "No existe un servicio con el identificador " + id + ".");
@@ -17,5 +21,9 @@ public class ServicioException extends ErrorComun {
 
     public static ServicioException invalido(String mensaje) {
         return new ServicioException(HttpStatus.BAD_REQUEST, mensaje);
+    }
+
+    public static ServicioException invalido(String campo, String mensaje) {
+        return new ServicioException(HttpStatus.BAD_REQUEST, mensaje, java.util.Map.of(campo, mensaje));
     }
 }

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Página no encontrada — Ultima Shop</title>
+    <link rel="icon" type="image/svg+xml" href="/movil/icon.svg">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="pagina-login">
+<main class="login-contenedor">
+    <div class="login-marca">
+        <strong>ULTIMA SHOP</strong>
+        <small>Gestor de inventario, ventas y servicios</small>
+    </div>
+    <section class="panel login-panel" aria-labelledby="error404-titulo">
+        <div class="panel-body">
+            <span class="eyebrow">ERROR 404</span>
+            <h1 id="error404-titulo">No encontramos esta página</h1>
+            <p class="help">La dirección no existe o la sección ya no está disponible. No se hizo ningún cambio.</p>
+            <div class="actions">
+                <a class="primary" th:href="@{/}">Ir al inicio</a>
+                <button class="text-button" type="button" onclick="history.back()">Volver</button>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

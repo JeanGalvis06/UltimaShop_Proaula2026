@@ -1,0 +1,103 @@
+DASHBOARD MEJORADO — ANÁLISIS Y PROPUESTA PARA INTEGRACIÓN
+Ultima Shop / Proaula 2026 — 25 de noviembre de 2026
+
+ENTREGA
+Este paquete contiene código preparado y comprobado en una copia aislada.
+NO se sustituyeron archivos de la aplicación activa ni se reinició la API.
+Open debe integrar los cambios después de contrastarlos con su trabajo actual.
+
+ORIGEN
+dashboard-mejorado.zip de Jean: solo dos archivos, dashboard/index.html y app.css.
+Se guardaron en original_claude/ sin ejecutarlos ni tratarlos como instrucciones.
+BASE_ANALIZADA.json identifica mediante SHA-256 los archivos del proyecto leídos
+al preparar la propuesta. Si cambiaron, hacer merge de cambios, no sobreescritura.
+
+QUÉ SE APROVECHA
+- Alertas operativas al principio: reposición y compras sin recibir.
+- Separación entre indicadores de hoy y datos acumulados.
+- Ticket promedio, capital en inventario, margen y ganancia registrados.
+- Composición productos/servicios, referencias recientes, inventario y actividad.
+- Gráficas sencillas, sin dependencias externas ni otra API.
+- Conservación de las ventanas mediante data-modal-url en escritorio.
+- Paleta azul, blanco y gris ya existente.
+
+DEFECTOS CORREGIDOS O EVITADOS
+1. #aggregates.max no existe en Aggregates de Thymeleaf inspeccionado. La versión
+   original puede fallar al haber ventas. El máximo se calcula en Java, no con
+   una expresión de plantilla no soportada.
+2. El ZIP contiene app.css completo. Reemplazarlo eliminaría futuras correcciones
+   globales de Open. Se entrega solo dashboard-auditado.css, cargado por la vista.
+   Los estilos de los puntos de leyenda se limitan al dashboard.
+3. Los importes del ZIP se redondeaban a cero decimales. En escritorio se
+   conservan dos; Vue mantiene el formato COP y hasta dos decimales existentes.
+4. Los márgenes negativos no se presentan como una dona positiva de 0 %. Se
+   conservan el valor negativo y un aviso, sin inventar una proporción financiera.
+5. Sin ventas no se divide por cero ni se dibuja actividad inexistente.
+6. Las barras comparan las últimas cinco ventas de hoy, no todo el historial.
+7. Las alertas del gráfico se identifican como alertas de PRODUCTOS; el contador
+   de reposición proviene de VARIANTES. No se presentan como el mismo universo.
+8. Ganancia bruta registrada no equivale a utilidad neta. Ventas antiguas sin
+   costo registrado impiden reconstruir rentabilidad histórica completa. Por
+   eso la leyenda del resto del margen dice Ventas menos ganancia, no costo real.
+9. Se conserva la distinción entre proporciones brutas y total neto cobrado.
+
+CORRECCIÓN FUNCIONAL DEL DASHBOARD ACTUAL
+ResumenDashboardTablasService sumaba totalProductos + totalServicios para
+ingresosHoy, omitiendo el descuento. La propuesta suma VentaResponse.total de
+TODAS las ventas del día; no usa solo las cinco filas recientes para calcularlo.
+La composición conserva productos/servicios antes de descuentos y lo informa.
+La prueba de regresión usa bruto 6.000 y descuento 500: neto esperado 5.500.
+No cambia importes guardados, ventas ni stock. Cambia el valor de consulta.
+
+ARCHIVOS PROPUESTOS
+propuesta/api/src/main/resources/templates/dashboard/index.html
+  Vista Thymeleaf adaptada desde el ZIP, conserva layout y hooks de ventanas.
+propuesta/api/src/main/resources/static/css/dashboard-auditado.css
+  CSS adicional específico. NO sustituye app.css ni tokens.css.
+propuesta/api/src/main/java/com/ultimashop/dashboard/web/DashboardPresentacion.java
+  Cálculos BigDecimal de ticket, proporciones, máximo y casos sin datos/pérdida.
+propuesta/api/src/main/java/com/ultimashop/dashboard/web/DashboardController.java
+  Añade al modelo dashboardVista junto al resumen existente.
+propuesta/api/src/main/java/com/ultimashop/dashboard/service/ResumenDashboardTablasService.java
+  Corrección puntual del total diario después de descuentos.
+propuesta/api/src/test/java/com/ultimashop/dashboard/ResumenDashboardDescuentoTest.java
+  Regresión con Mockito, sin conexión a base ni operaciones reales.
+propuesta/movil/src/views/Dashboard.vue
+  Versión Vue con jerarquía equivalente, acciones por rol, gráfica accesible
+  mediante valores textuales, estados vacío/error/cargando y consulta anterior
+  etiquetada cuando falla actualizar. Usa solo GET /api/dashboard ya existente.
+
+VERIFICACIÓN EJECUTADA
+- Compilación javac Java 21 de helper, controlador y servicio propuestos.
+- Renderizado real del FRAGMENTO con SpringTemplateEngine, cuatro escenarios:
+  vacío, normal, pérdida e importes grandes. No procesa el layout completo ni
+  el dialecto sec:authorize; no acredita permisos reales ni integración MVC.
+- Comprobaciones Java de ticket neto, base bruta, máximo y márgenes representables.
+- Método de regresión JUnit invocado en harness aislado con Mockito: aprobado.
+  Se usó agente Byte Buddy explícito para evitar auto-attach del entorno.
+- vue-tsc --noEmit en copia temporal: correcto.
+- Build Vite en copia temporal: correcto. No se copió dist al backend activo.
+- 16 capturas con datos SIMULADOS: Vue y fragmento Thymeleaf, cuatro escenarios,
+  anchos 390 y 1440. Mediciones en evidencias/mediciones.json.
+- No se ejecutó la batería completa Maven/Vitest del proyecto ni se hicieron
+  ventas, compras, correos, cambios de rol o migraciones en la base compartida.
+
+LÍMITES Y COMPROBACIONES PARA OPEN
+- Primero resolver A01-A06 de la auditoría de funciones. No perder esas
+  correcciones al integrar archivos de esta propuesta.
+- Configuración local objetivo: dashboard.fuente=tablas. El proveedor worker usa
+  constructor anterior con métricas extendidas en cero. No cambiar worker ni
+  sus contratos: no presentar esos ceros como datos confirmados si se habilita
+  esa fuente. Informar campos no disponibles o acordar extensión por separado.
+- Resumen de TiendaService cuenta reposición sin filtrar explícitamente activos.
+  Revisar la definición y cubrir referencias/productos inactivos antes de
+  afirmar que el contador corresponde solo a mercancía vendible.
+- Las acciones Vue Ir a ventas / Ver compras son navegación, no un botón falso
+  de creación modal. Si se cambian por Nueva venta / Nueva compra, conectar el
+  evento o query con la apertura real y probar la ventana. No inventar parámetros.
+- Comprobar que costoRegistrado=false no se interprete como ganancia real de cero.
+  La nota de esta propuesta reconoce la limitación; una cobertura financiera
+  completa requiere acordar indicadores de costo conocido en el servidor.
+- No hay nuevas tablas, migraciones, dependencias, usuarios, secretos o remotos.
+- Validar layout completo, roles ADMIN/OPERADOR, ventanas, teclado y datos reales
+  tras integrar. La evidencia simulada no sustituye esa validación.

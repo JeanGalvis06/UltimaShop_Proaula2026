@@ -1,0 +1,133 @@
+{
+  "alcance": "Datos simulados. Thymeleaf renderizado por motor real, sin layout ni evaluación sec:authorize. Vue usa build temporal. No integra ni cambia el backend real.",
+  "results": [
+    {
+      "interfaz": "Vue",
+      "caso": "vacio",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "vacio",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "vacio",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "vacio",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "normal",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "normal",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "normal",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "normal",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "perdida",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "perdida",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "perdida",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "perdida",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "importes-grandes",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "importes-grandes",
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "errors": []
+    },
+    {
+      "interfaz": "Vue",
+      "caso": "importes-grandes",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    },
+    {
+      "interfaz": "Fragmento Thymeleaf",
+      "caso": "importes-grandes",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "errors": []
+    }
+  ]
+}

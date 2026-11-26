@@ -1,0 +1,7 @@
+{
+  "api/src/main/resources/templates/dashboard/index.html": "9dfb97d9cffaf0bb5a56e91dd2f6273787dddbbeca68d756affdb2c430ad61c5",
+  "api/src/main/resources/static/css/app.css": "06ecf12c96e24e175f77daf4e7591547d59c6a074dcb845d72580f092afb1d25",
+  "api/src/main/java/com/ultimashop/dashboard/web/DashboardController.java": "4f41b19152865aaea9d244297c54a481cae2657a240b2367001c9eeb4c4aa74d",
+  "api/src/main/java/com/ultimashop/dashboard/service/ResumenDashboardTablasService.java": "9f99bfa1d4fe298fa6e3532212f5de7139f8306afbf56e358e9bb6b8b1900f12",
+  "movil/src/views/Dashboard.vue": "2c6a879ca6e582beac47f4e141bc3a8e1f24bd41e82a87d3c7832c40b829ff2b"
+}

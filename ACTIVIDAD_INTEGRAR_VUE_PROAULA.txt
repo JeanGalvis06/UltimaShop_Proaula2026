@@ -1,0 +1,113 @@
+ACTIVIDAD - INTEGRAR ULTIMA SHOP VUE MOVIL EN PROAULA
+
+Peticion de Jean: la aplicacion propia del 60% se hace con VUE PARA MOVILES
+y debe ser parte del proyecto C:\Jean_Project\Proaula_2026.
+Esta solicitud autoriza incorporar movil/ y los ajustes minimos de integracion
+de la API, scripts y construccion Docker/CI. No autoriza publicar ni desplegar.
+
+LEE PRIMERO
+- AGENTS.md y README.md de C:\Jean_Project\Proaula_2026.
+- docs\CONTRATO_MOVIL_VUE.txt y la seguridad/controladores REST actuales.
+- README.md, package.json, vite.config.ts y src/ de la app Vue existente.
+La indicacion antigua de AGENTS.md sobre evitar otro frontend era de la primera
+etapa. La solicitud actual de Jean permite Vue en movil/, conservando la web
+Thymeleaf y una sola API modular. Actualiza ese contexto sin borrar otras reglas.
+
+ESTADO VALIDADO ANTES DE ESTA ACTIVIDAD
+Repositorio: C:\Jean_Project\Proaula_2026
+Origin: https://github.com/JeanGalvis06/UltimaShop_Proaula2026.git
+Vue existente: C:\Jean_Project\Moviles_2026\UltimaShopMovil
+Entorno aislado actual: C:\Jean_Project\Moviles_2026\UltimaShopMovilEntorno
+API de prueba: localhost:8083; Vue: localhost:5174/movil/.
+Esta base es SOLO de demostracion movil: no es la base original de Proaula.
+La API local tiene GET /api/auth/csrf, GET /api/auth/me y MovilSpaController.
+No existen todavia los assets Vue integrados en api/src/main/resources/static.
+El Dockerfile actual compila Java pero no construye Vue.
+La version anterior paso 43 pruebas backend y 24 Vue; vuelve a comprobar lo
+que corresponda y reporta resultados reales, sin asumir que siguen pasando.
+Hay cambios y archivos sin commit: revisa git status y preservalos.
+
+OBJETIVO FINAL
+Un repositorio y una sola API para las dos interfaces:
+- Web existente en / y sus rutas actuales.
+- Vue adaptado al celular en /movil/.
+- Ambas usan los mismos usuarios, reglas y la misma base que configure ESA API.
+En produccion no debe necesitarse Vite ni otro servidor frontend.
+No rehacer la app, no duplicar tablas/controladores y no sustituir PostgreSQL
+por Firebase. No convertir el proyecto en cinco microservicios.
+
+1. INCORPORAR EL CODIGO
+Crea C:\Jean_Project\Proaula_2026\movil\ copiando el codigo Vue existente.
+Incluye src/, public/, index.html, package.json, package-lock.json,
+tsconfig.json, vite.config.ts, README.md, .env.example y .gitignore.
+NO copies node_modules, dist, .env, logs, GUIA_JEAN.txt (tiene claves locales),
+iniciar-movil.ps1 antiguo ni tareas antiguas. No borres la carpeta de origen:
+se conserva hasta verificar la integracion. No copies la referencia ultima-store.
+Mantiene Dashboard, Inventario, Ventas, Servicios, Movimientos y permisos.
+
+2. COMPARTIR BACKEND Y DATOS
+Inspecciona local-dev/, los overlays de infra/ y la configuracion usada por
+la web de Proaula. Reutiliza esa API y su PostgreSQL/volumen existente para el
+modo integrado. No arranques inadvertidamente otra API con otra base y afirmes
+que los datos estan unificados. No cambies contrasenas de usuarios existentes.
+No transfieras ni insertes automaticamente los datos ficticios de la base movil
+en la base original. No uses down -v, truncate, drop, prune ni borres volumenes.
+Conserva el entorno aislado para pruebas destructivas si hace falta.
+No muestres contrasenas/cookies/tokens en los logs o resumen.
+
+3. DESARROLLO LOCAL
+Mantiene Vite 5174, base /movil/ y router hash. Haz configurable el destino
+del proxy mediante API_PROXY_TARGET, variable SOLO del servidor de Vite.
+El prefijo /backend debe eliminarse al reenviar a la API elegida.
+No publiques DB_PASSWORD ni claves como variables VITE_*.
+Inspecciona puertos: 8081 puede estar ocupado por Adminer de OTRO taller.
+No detengas otros proyectos. Si hay colision, usa un puerto libre para Proaula
+y documenta el proxy; no hardcodees una API distinta de la configurada.
+Reemplaza scripts con rutas absolutas antiguas por scripts relativos a la raiz.
+No cambies globalmente JAVA_HOME ni instales herramientas globales.
+
+4. BUILD INTEGRADO
+Crea scripts reproducibles que ejecuten npm ci, npm test y npm run build en
+movil/, copien dist/ a api/src/main/resources/static/movil/ y compilen el JAR.
+Trata los assets copiados como generados: no versionar node_modules ni dist;
+evita assets viejos y limpia SOLO ese directorio generado despues de comprobar
+su ruta. No borrar otros recursos estaticos ni plantillas.
+Produccion debe compilar con prefijo API vacio. Cuidado: .env.example de la
+app antigua tiene /backend para desarrollo; no arrastrarlo al build final.
+Ajusta infra/Dockerfile.api con una etapa Node compatible, npm ci y build Vue,
+y copia sus assets antes de empaquetar Spring Boot. Actualiza .dockerignore y
+las comprobaciones de CI que sean necesarias, preservando API/worker y sus pruebas.
+No despliegues Render ni hagas push: prepara cambios revisables y verificados.
+
+5. SEGURIDAD Y CONSISTENCIA
+Conserva sesiones, CSRF y permisos ADMIN/OPERADOR. No introducir JWT o Basic
+paralelos, no desactivar CSRF ni abrir APIs comerciales para evitar errores.
+Login POST /login de formulario: confirmar por GET /api/auth/me, no por HTML/302.
+Renovar CSRF tras login y enviarlo con cookies en mutaciones.
+Logout debe confirmar /me=401. Conserva los tests de estas reglas.
+El servidor calcula precios/totales y controla stock. Venta con mismo UUID
+en los reintentos; no duplicar ventas ni descontar stock en el cliente.
+No cambiar contratos RabbitMQ/outbox ni el worker sin una necesidad justificada
+y comprobada de integracion; no reimplementar sus reglas en Vue.
+
+6. COMPROBACIONES DE ACEPTACION
+- npm ci, npm test y npm run build desde movil/.
+- Maven verify con Java 21 temporal; pruebas PostgreSQL en Testcontainers.
+- El JAR contiene BOOT-INF/classes/static/movil/index.html y sus assets.
+- /movil/ y sus JS/CSS responden correctamente desde SPRING BOOT, con Vite
+  detenido. /api/auth/me responde 401 sin sesion y las APIs no se vuelven publicas.
+- Login/logout y cinco secciones funcionando en ancho 390 px, sin errores JS.
+- Verificar que web y Vue consultan el mismo registro en la MISMA API/base.
+  Para probar una mutacion usa solo un registro ficticio claramente identificado;
+  no alterar ventas o inventario previos sin revisarlos.
+- Producto/entrada, servicio, venta mixta, total de servidor, stock y movimiento.
+- OPERADOR consulta/vende, pero no administra catalogos.
+- Web Thymeleaf, Docker y worker conservan sus funciones.
+No afirmar pruebas de navegador, Docker o despliegue si no se ejecutaron.
+
+ENTREGA AL TERMINAR
+Resumen de archivos cambiados, estructura final, comandos exactos de arranque
+y build, API/puertos/base efectivamente usados, resultados de pruebas, ruta del
+JAR y limites reales. Deja una guia sencilla para Jean en docs/.
+Sin commits, push ni despliegues. Si hay un bloqueo, continua lo independiente
+y explica exactamente que falta; no lo soluciones debilitando seguridad.

@@ -64,7 +64,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
 @SpringBootTest(properties = {
-        "APP_ADMIN_USERNAME=admin_prueba",
+        "APP_ADMIN_USERNAME=admin",
         "APP_ADMIN_PASSWORD=ClaveSegura123",
         "APP_ADMIN_NAME=Admin Seguridad",
         "ultimashop.correo.enabled=true",
@@ -154,7 +154,7 @@ class UsuariosCorreoIntegracionTest {
     void limpiar() {
         tokens.deleteAll();
         usuarios.deleteAll();
-        usuarios.saveAndFlush(Usuario.nuevo("admin_prueba", codificador.encode("ClaveSegura123"),
+        usuarios.saveAndFlush(Usuario.nuevo("admin", codificador.encode("ClaveSegura123"),
                 "Admin Seguridad", Usuario.ROL_ADMIN, true));
         SOLICITUDES.clear();
         estadoBrevo = 202;
@@ -164,12 +164,12 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void invitacionCreaUsuarioInactivoConCorreoYTokenSeguro() throws Exception {
-        var resultado = gestion.invitar("  Maria Invitada  ", "  MARIA.EJEMPLO@EXAMPLE.COM ", "OPERADOR", "127.0.0.1");
+        var resultado = gestion.invitar("  Maria Invitada  ", "  MARIA.EJEMPLO@EXAMPLE.COM ", "EMPRENDEDOR", "127.0.0.1");
 
         Usuario invitado = usuarios.findById(resultado.usuario().getId()).orElseThrow();
         assertEquals("MARIA.EJEMPLO@EXAMPLE.COM".toLowerCase(), invitado.getEmailNormalizado());
         assertEquals("Maria Invitada", invitado.getNombre());
-        assertEquals(Usuario.ROL_OPERADOR, invitado.getRol());
+        assertEquals(Usuario.ROL_EMPRENDEDOR, invitado.getRol());
         assertFalse(invitado.isActivo());
         assertFalse(invitado.isCorreoVerificado());
         assertTrue(invitado.getPassword().length() >= 60);
@@ -224,7 +224,7 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void tokenExpiradoYReutilizadoSonInvalidos() {
-        var resultado = gestion.invitar("Luis", "luis@example.test", "OPERADOR", "127.0.0.1");
+        var resultado = gestion.invitar("Luis", "luis@example.test", "EMPRENDEDOR", "127.0.0.1");
         String token = extraerToken(SOLICITUDES.get(0).get("htmlContent").asText());
 
         jdbc.update("update tokens_acceso_usuario set expira_en = ? where token_hash = ?",
@@ -238,7 +238,7 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void nuevoTokenInvalidaElAnteriorDelMismoProposito() {
-        var resultado = gestion.invitar("Carla", "carla@example.test", "OPERADOR", "127.0.0.1");
+        var resultado = gestion.invitar("Carla", "carla@example.test", "EMPRENDEDOR", "127.0.0.1");
         String primero = extraerToken(SOLICITUDES.get(0).get("htmlContent").asText());
         gestion.reenviarInvitacion(resultado.usuario().getId(), "127.0.0.1");
         String segundo = extraerToken(SOLICITUDES.get(1).get("htmlContent").asText());
@@ -250,7 +250,7 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void consumoConcurrenteDelMismoTokenSoloActivaUnaVez() throws Exception {
-        gestion.invitar("Diana", "diana@example.test", "OPERADOR", "127.0.0.1");
+        gestion.invitar("Diana", "diana@example.test", "EMPRENDEDOR", "127.0.0.1");
         String token = extraerToken(SOLICITUDES.get(0).get("htmlContent").asText());
         ExecutorService executor = Executors.newFixedThreadPool(2);
         CountDownLatch inicio = new CountDownLatch(1);
@@ -273,7 +273,7 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void recuperacionRespondeIgualParaCuentaExistenteInexistenteYRevocaSesiones() throws Exception {
-        Usuario admin = usuarios.findByUsername("admin_prueba").orElseThrow();
+        Usuario admin = usuarios.findByUsername("admin").orElseThrow();
         admin.asignarCorreo("admin@example.test");
         usuarios.saveAndFlush(admin);
 
@@ -291,7 +291,7 @@ class UsuariosCorreoIntegracionTest {
         String token = extraerToken(html);
 
         MvcResult acceso = mockMvc.perform(post("/login").with(csrf())
-                        .param("username", "admin_prueba").param("password", "ClaveSegura123"))
+                        .param("username", "admin").param("password", "ClaveSegura123"))
                 .andExpect(status().is3xxRedirection()).andReturn();
         MockHttpSession sesion = (MockHttpSession) acceso.getRequest().getSession(false);
         assertNotNull(sesion);
@@ -308,8 +308,8 @@ class UsuariosCorreoIntegracionTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?restablecida=1"));
 
-        assertFalse(codificador.matches("ClaveSegura123", usuarios.findByUsername("admin_prueba").orElseThrow().getPassword()));
-        assertTrue(codificador.matches("NuevaClave456", usuarios.findByUsername("admin_prueba").orElseThrow().getPassword()));
+        assertFalse(codificador.matches("ClaveSegura123", usuarios.findByUsername("admin").orElseThrow().getPassword()));
+        assertTrue(codificador.matches("NuevaClave456", usuarios.findByUsername("admin").orElseThrow().getPassword()));
         assertTrue(gestion.consultarTokenRecuperacion(token).isEmpty());
         mockMvc.perform(get("/dashboard").session(sesion))
                 .andExpect(status().is3xxRedirection())
@@ -320,12 +320,12 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void perfilCambiaNombreConCsrfYValidaContrasenaActual() throws Exception {
-        Usuario admin = usuarios.findByUsername("admin_prueba").orElseThrow();
+        Usuario admin = usuarios.findByUsername("admin").orElseThrow();
         admin.asignarCorreo("admin@example.test");
         usuarios.saveAndFlush(admin);
 
         MvcResult acceso = mockMvc.perform(post("/login").with(csrf())
-                        .param("username", "admin_prueba").param("password", "ClaveSegura123"))
+                        .param("username", "admin").param("password", "ClaveSegura123"))
                 .andExpect(status().is3xxRedirection()).andReturn();
         MockHttpSession sesion = (MockHttpSession) acceso.getRequest().getSession(false);
 
@@ -339,15 +339,18 @@ class UsuariosCorreoIntegracionTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Invitar usuario")));
 
-        mockMvc.perform(post("/perfil/nombre")
+        mockMvc.perform(post("/perfil/datos")
                         .param("nombre", "Sin sesión"))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(post("/perfil/nombre").session(sesion).with(csrf())
-                        .param("nombre", "Nombre Editado"))
+        mockMvc.perform(post("/perfil/datos").session(sesion).with(csrf())
+                        .param("nombre", "Nombre Editado")
+                        .param("telefono", "3160508337"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/perfil"));
-        assertEquals("Nombre Editado", usuarios.findById(admin.getId()).orElseThrow().getNombre());
+        Usuario actualizado = usuarios.findById(admin.getId()).orElseThrow();
+        assertEquals("Nombre Editado", actualizado.getNombre());
+        assertEquals("3160508337", actualizado.getTelefono());
 
         mockMvc.perform(post("/perfil/contrasena").session(sesion).with(csrf())
                         .param("actual", "Incorrecta123")
@@ -359,7 +362,7 @@ class UsuariosCorreoIntegracionTest {
 
     @Test
     void noSePuedeDesactivarAlUltimoAdministradorActivo() {
-        Usuario admin = usuarios.findByUsername("admin_prueba").orElseThrow();
+        Usuario admin = usuarios.findByUsername("admin").orElseThrow();
         assertEquals(1, usuarios.countByRolAndActivoTrue(Usuario.ROL_ADMIN));
 
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
@@ -376,7 +379,7 @@ class UsuariosCorreoIntegracionTest {
         assertTrue(usuarios.findByEmailNormalizado("elena@example.test").isPresent());
 
         fallarConexion = true;
-        var segundo = gestion.invitar("Felipe", "felipe@example.test", "OPERADOR", "127.0.0.1");
+        var segundo = gestion.invitar("Felipe", "felipe@example.test", "EMPRENDEDOR", "127.0.0.1");
         assertFalse(segundo.enviado());
         assertFalse(SOLICITUDES.toString().contains("clave-simulada"));
     }
@@ -386,24 +389,24 @@ class UsuariosCorreoIntegracionTest {
         limites.limpiar();
         for (int i = 0; i < 5; i++) {
             mockMvc.perform(post("/login").with(csrf())
-                            .param("username", "admin_prueba").param("password", "Incorrecta" + i))
+                            .param("username", "admin").param("password", "Incorrecta" + i))
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/login?error"));
         }
         mockMvc.perform(post("/login").with(csrf())
-                        .param("username", "admin_prueba").param("password", "ClaveSegura123"))
+                        .param("username", "admin").param("password", "ClaveSegura123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?error"));
     }
 
     @Test
-    void rolOperadorNoPuedeInvitarYTampocoDesactivarUsuarios() throws Exception {
-        Usuario operador = Usuario.nuevo("operador", codificador.encode("ClaveSegura123"),
-                "Operador", Usuario.ROL_OPERADOR, true);
-        usuarios.saveAndFlush(operador);
+    void rolEmprendedorNoPuedeInvitarYTampocoDesactivarUsuarios() throws Exception {
+        Usuario emprendedor = Usuario.nuevo("emprendedor", codificador.encode("ClaveSegura123"),
+                "Emprendedor", Usuario.ROL_EMPRENDEDOR, true);
+        usuarios.saveAndFlush(emprendedor);
 
         MvcResult acceso = mockMvc.perform(post("/login").with(csrf())
-                        .param("username", "operador").param("password", "ClaveSegura123"))
+                        .param("username", "emprendedor").param("password", "ClaveSegura123"))
                 .andExpect(status().is3xxRedirection()).andReturn();
         MockHttpSession sesion = (MockHttpSession) acceso.getRequest().getSession(false);
 
@@ -416,15 +419,15 @@ class UsuariosCorreoIntegracionTest {
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/productos").session(sesion).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"codigo\":\"NO\",\"nombre\":\"No permitido\",\"costo\":1,\"precio\":2,\"stockMinimo\":0}"))
-                .andExpect(status().isForbidden());
+                        .content("{\"codigo\":\"EM-CORREO-1\",\"nombre\":\"Producto permitido\",\"costo\":1,\"precio\":2,\"stockMinimo\":0}"))
+                .andExpect(status().isCreated());
         mockMvc.perform(get("/ventas/nueva").session(sesion))
                 .andExpect(status().isOk());
     }
 
     @Test
     void tokenPlanoNoSeGuardaEnBase() {
-        gestion.invitar("Gabriela", "gabriela@example.test", "OPERADOR", "127.0.0.1");
+        gestion.invitar("Gabriela", "gabriela@example.test", "EMPRENDEDOR", "127.0.0.1");
         String token = extraerToken(SOLICITUDES.get(0).get("htmlContent").asText());
         String sqlite = jdbc.queryForObject(
                 "select token_hash from tokens_acceso_usuario where usuario_id = ?",

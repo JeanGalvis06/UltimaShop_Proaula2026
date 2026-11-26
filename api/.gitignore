@@ -1,4 +1,6 @@
 target/
+# Vue generado por scripts\compilar-movil.ps1 y por la etapa Node del Dockerfile.
+src/main/resources/static/movil/
 !.mvn/wrapper/maven-wrapper.jar
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar.no

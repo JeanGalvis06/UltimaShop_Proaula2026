@@ -8,7 +8,11 @@
 !infra/Dockerfile.worker
 !infra/Dockerfile.runner
 !infra/runner-entrypoint.sh
+!movil/
+!movil/**
 **/target/
+**/node_modules/
+**/dist/
 **/.env
 **/.env.*
 **/*.log

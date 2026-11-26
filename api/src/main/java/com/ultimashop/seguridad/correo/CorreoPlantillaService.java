@@ -36,6 +36,17 @@ public class CorreoPlantillaService {
         return new MensajeCorreo(email, nombre, asunto, html, texto);
     }
 
+    public MensajeCorreo confirmacionRegistro(String email, String nombre, String username, String token) {
+        String url = enlace("/invitacion", token);
+        String texto = "Hola " + nombre + ". Confirma tu cuenta de Ultima Shop y establece tu contraseña: " + url
+                + " . Tu usuario es " + username + ". El enlace vence en 24 horas y se usa una sola vez.";
+        String html = plantilla("Confirma tu cuenta de Ultima Shop", "<p>Hola " + HtmlUtils.htmlEscape(nombre)
+                + ",</p><p>Confirma tu correo y establece tu contraseña para comenzar.</p><p>Tu usuario: <strong>"
+                + HtmlUtils.htmlEscape(username) + "</strong></p>" + boton(url, "Confirmar mi cuenta")
+                + "<p>Enlace válido por 24 horas y de un solo uso. Si no solicitaste la cuenta, ignora este mensaje.</p>");
+        return new MensajeCorreo(email, nombre, "Confirma tu cuenta de Ultima Shop", html, texto);
+    }
+
     public MensajeCorreo recuperacion(String email, String nombre, String tokenPlano) {
         String enlace = enlace("/recuperar/restablecer", tokenPlano);
         String nombreSeguro = HtmlUtils.htmlEscape(nombre == null ? "usuario" : nombre);

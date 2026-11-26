@@ -1,0 +1,36 @@
+@startuml arquitectura_actual
+title Ultima Shop implementacion local verificada
+left to right direction
+actor Emprendedor
+rectangle "API Java y Thymeleaf\nhttp://localhost:8081\nventa + stock + movimiento + outbox" as API
+database "PostgreSQL 16\nvolumen persistente" as DB
+rectangle "Worker Java\npublicador outbox con confirms" as W
+rectangle "RabbitMQ 4\nexchange ultima.events\nclave venta.registrada" as R
+queue "ultima.comprobantes" as QC
+queue "ultima.dashboard" as QD
+rectangle "Consumidor comprobantes\nidempotencia por eventId" as C
+rectangle "Consumidor dashboard\nresumen America/Bogota" as D
+queue "Colas .errores\nreintentos limitados" as E
+Emprendedor --> API
+API --> DB : transaccion comercial
+DB --> W : eventos pendientes
+W --> R : mensajes persistentes
+R --> QC
+R --> QD
+QC --> C
+QD --> D
+C --> DB : comprobante + marca juntos
+D --> DB : resumen + marca juntos
+QC --> E : fallo tras 3 intentos
+QD --> E : fallo tras 3 intentos
+note bottom of API
+  El stock se descuenta una sola vez en la API.
+  Los consumidores no vuelven a descontarlo.
+end note
+rectangle "Gitea local + runner\nAPI y worker: pruebas + Docker" as G
+rectangle "GitHub Actions\nAPI y worker: pruebas + Docker" as GH
+G ..> API : construye imagen
+GH ..> API : construye imagen
+cloud "Render\npendiente de base y despliegue" as CLOUD
+GH ..> CLOUD : configuracion preparada
+@enduml

@@ -48,6 +48,8 @@ import com.ultimashop.inventario.repository.MovimientoRepository;
 import com.ultimashop.inventario.repository.ProductoRepository;
 import com.ultimashop.inventario.service.InventarioException;
 import com.ultimashop.inventario.service.InventarioService;
+import com.ultimashop.seguridad.domain.Usuario;
+import com.ultimashop.seguridad.repository.UsuarioRepository;
 
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -56,7 +58,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser(username = "admin", roles = "ADMIN")
+@WithMockUser(username = "emprendedor", roles = "EMPRENDEDOR")
 class InventarioIntegracionTest {
 
     @Container
@@ -80,6 +82,9 @@ class InventarioIntegracionTest {
     private MovimientoRepository movimientos;
 
     @Autowired
+    private UsuarioRepository usuarios;
+
+    @Autowired
     private MockMvc mockMvc;
 
     @Autowired
@@ -93,6 +98,9 @@ class InventarioIntegracionTest {
     void limpiarBaseDePruebas() {
         movimientos.deleteAll();
         productos.deleteAll();
+        usuarios.deleteAll();
+        usuarios.saveAndFlush(Usuario.nuevo(
+                "emprendedor", "hash-de-prueba", "Emprendedor Demo", Usuario.ROL_EMPRENDEDOR, true));
     }
 
     @Test
@@ -303,10 +311,7 @@ class InventarioIntegracionTest {
                 .andExpect(content().string(containsString("Dashboard")))
                 .andExpect(content().string(containsString("Últimos movimientos")));
 
-        mockMvc.perform(get("/modulos"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Inventario")))
-                .andExpect(content().string(containsString("Disponible")));
+        mockMvc.perform(get("/modulos")).andExpect(status().is3xxRedirection());
 
         mockMvc.perform(get("/inventario"))
                 .andExpect(status().isOk())

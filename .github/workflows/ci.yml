@@ -35,6 +35,8 @@ jobs:
           cache-dependency-path: api/pom.xml
       - name: Comprobar motor para Testcontainers
         run: docker info
+      - name: Probar y compilar Vue con Node aislado
+        run: docker run --rm -v "$PWD/movil:/src" -w /src -e VITE_API_PREFIX= node:24-alpine sh -c "npm ci && npm test && npm run build"
       - name: Compilar y probar con PostgreSQL de Testcontainers
         working-directory: api
         run: bash ./mvnw -B -ntp clean verify

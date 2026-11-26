@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/main :: pagina('Variantes', 'variantes', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="variantes-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">CATÁLOGO EXTENDIDO</span>
+            <h1 id="variantes-titulo">Inventario</h1>
+            <p>Cada SKU maneja su propio precio, mínimo, seguimiento y lotes. Las existencias del producto son la suma de sus presentaciones.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="secondary" th:href="@{/compras}">Ver pedidos</a>
+            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                <button class="primary" type="button" data-modal-url="/variantes/nueva"
+                        data-modal-titulo="Crear variante"><svg class="icono"><use href="#i-plus"></use></svg>Nueva presentación</button>
+            </th:block>
+        </div>
+    </div>
+
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+
+    <section class="panel" aria-labelledby="listado-variantes-titulo">
+        <div class="panel-top">
+            <div><h2 id="listado-variantes-titulo">Inventario registradas</h2><span class="count-badge" th:text="${#lists.size(variantes)}">0</span></div>
+            <form class="tools" th:action="@{/variantes}" method="get">
+                <label>Producto
+                    <select name="productoId" onchange="this.form.submit()">
+                        <option value="">Todos los productos</option>
+                        <option th:each="producto : ${productos}" th:value="${producto.id}"
+                                th:selected="${productoId != null and productoId == producto.id}"
+                                th:text="${producto.codigo} + ' · ' + ${producto.nombre}"></option>
+                    </select>
+                </label>
+            </form>
+        </div>
+        <div class="table-scroll" th:if="${!variantes.isEmpty()}">
+            <table class="tabla">
+                <thead><tr><th>Presentación</th><th>SKU</th><th>Precio sugerido</th><th>Mínimo</th><th>Disponible</th><th>Seguimiento</th><th>Detalle</th></tr></thead>
+                <tbody>
+                <tr th:each="variante : ${variantes}">
+                    <td data-label="Variante">
+                        <strong th:text="${variante.productoNombre}">Producto</strong>
+                        <small th:text="${#strings.isEmpty(variante.color)} ? 'Individual' : ${variante.color}">Individual</small>
+                    </td>
+                    <td data-label="SKU"><span class="sku" th:text="${variante.sku}">SKU</span></td>
+                    <td data-label="Precio sugerido" th:text="'$ ' + ${#numbers.formatDecimal(variante.precioSugerido, 1, 2)}">$ 0.00</td>
+                    <td data-label="Mínimo" th:text="${variante.stockMinimo}">0</td>
+                    <td data-label="Disponible" th:text="${variante.stock}">0</td>
+                    <td data-label="Seguimiento"><span class="pill" th:text="${variante.seguimiento}">cantidad</span></td>
+                    <td class="celda-acciones" data-label="Detalle">
+                        <div class="row-actions">
+                            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                                <button type="button" class="text-button"
+                                        th:attr="data-modal-url=@{/variantes/{id}/editar(id=${variante.id})},
+                                                 data-modal-titulo='Editar variante'">Editar</button>
+                            </th:block>
+                            <a class="text-button" th:href="@{/variantes/{id}(id=${variante.id})}">Ver lotes →</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${variantes.isEmpty()}">
+            <h3>No hay presentaciones para este filtro</h3>
+            <p>Crea una presentación para registrar lotes, costos y seguimiento por SKU.</p>
+        </div>
+    </section>
+</section>
+</html>

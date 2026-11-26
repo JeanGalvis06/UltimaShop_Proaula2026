@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: pagina(${compraId != null} ? 'Editar compra' : 'Nueva compra', 'compras', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="compra-form-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">INVENTARIO · COMPRAS</span>
+            <h1 id="compra-form-titulo" th:text="${compraId != null} ? 'Editar compra #' + ${compraId} : 'Nueva compra'">Nuevo pedido</h1>
+            <p>Proveedor, referencia, fecha, ítems, cantidades, costos y gastos adicionales. Guardar no cambia existencias.</p>
+        </div>
+        <div class="heading-actions"><a class="secondary" th:href="@{/compras}">Volver a pedidos</a></div>
+    </div>
+
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+    <div class="banner" th:if="${compraId != null}">Los seriales guardados se conservan al editar; revisa que sigan correspondiendo a la cantidad.</div>
+
+    <section class="panel">
+        <form th:action="${compraId != null} ? @{/compras/{id}/editar(id=${compraId})} : @{/compras/nueva}"
+              th:object="${compraForm}" method="post" novalidate data-compra-form>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" th:field="*{claveSolicitud}">
+            <input type="hidden" name="volver" th:value="${volver}">
+            <div class="form-grid">
+                <label>Proveedor *
+                    <input th:field="*{proveedor}" maxlength="120" placeholder="Ej. Distribuidora ficticia">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('proveedor')}" th:errors="*{proveedor}"></small>
+                </label>
+                <label>Referencia
+                    <input th:field="*{referencia}" maxlength="120" placeholder="Ej. OC-2026-001">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('referencia')}" th:errors="*{referencia}"></small>
+                </label>
+                <label>Fecha *
+                    <input th:field="*{fecha}" type="date">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></small>
+                </label>
+                <label>Costos adicionales (COP)
+                    <input th:field="*{costoAdicional}" type="number" min="0" step="0.01" inputmode="decimal">
+                    <small class="aviso-campo" th:if="${#fields.hasErrors('costoAdicional')}" th:errors="*{costoAdicional}"></small>
+                    <small class="nota">Se prorratean entre las líneas al recibir.</small>
+                </label>
+            </div>
+
+            <div class="panel-top"><h2>Ítems de la compra</h2>
+                <button class="secondary" type="button" id="agregar-linea">Agregar línea</button>
+            </div>
+            <small class="aviso-campo" th:if="${#fields.hasErrors('lineas')}" th:errors="*{lineas}"></small>
+            <div id="lineas-container">
+                <div class="item-row compra-linea" th:each="linea, estado : *{lineas}">
+                    <label>Presentación *
+                        <select th:field="*{lineas[__${estado.index}__].varianteId}">
+                            <option value="">Seleccione…</option>
+                            <option th:each="variante : ${variantes}" th:value="${variante.id}"
+                                    th:text="${variante.productoNombre} + ' · ' + ${variante.sku}"></option>
+                        </select>
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('lineas[__${estado.index}__].varianteId')}"
+                               th:errors="*{lineas[__${estado.index}__].varianteId}"></small>
+                    </label>
+                    <label>Cantidad *
+                        <input th:field="*{lineas[__${estado.index}__].cantidad}" type="number" min="1" max="10000" step="1">
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('lineas[__${estado.index}__].cantidad')}"
+                               th:errors="*{lineas[__${estado.index}__].cantidad}"></small>
+                    </label>
+                    <label>Costo unitario (COP) *
+                        <input th:field="*{lineas[__${estado.index}__].costoUnitario}" type="number" min="0.01" step="0.01" inputmode="decimal">
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('lineas[__${estado.index}__].costoUnitario')}"
+                               th:errors="*{lineas[__${estado.index}__].costoUnitario}"></small>
+                    </label>
+                    <label>Seriales (uno por línea)
+                        <textarea th:field="*{lineas[__${estado.index}__].seriales}" rows="3" placeholder="Un serial o - por unidad"></textarea>
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('lineas[__${estado.index}__].seriales')}"
+                               th:errors="*{lineas[__${estado.index}__].seriales}"></small>
+                    </label>
+                    <button class="icon-button linea-eliminar" type="button" aria-label="Quitar esta línea">×</button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="secondary" th:href="@{/compras}" data-modal-close>Cancelar</a>
+                <button type="submit" name="estado" value="BORRADOR" class="primary" data-bloquear-envio
+                        th:if="${compraId == null}">Guardar borrador</button>
+                <button type="submit" name="estado" value="PEDIDO" data-bloquear-envio
+                        th:if="${compraId == null}">Marcar como pedido</button>
+                <button type="submit" class="primary" data-bloquear-envio
+                        th:if="${compraId != null}">Guardar borrador</button>
+            </div>
+        </form>
+    </section>
+    <div class="bottom-note">
+        <svg class="icono"><use href="#i-refresh"></use></svg>
+        <div><strong>Una sola transacción</strong>
+            <p>La recepción crea lotes FIFO, unidades, movimientos y actualiza costos. Un reintento no duplica existencias.</p>
+        </div>
+    </div>
+</section>
+</html>

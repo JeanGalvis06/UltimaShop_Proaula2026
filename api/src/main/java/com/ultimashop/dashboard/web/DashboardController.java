@@ -15,9 +15,11 @@ public class DashboardController {
         this.proveedor = proveedor;
     }
 
-    @GetMapping({"/", "/dashboard"})
+    @GetMapping("/dashboard")
     public String ver(Model model) {
-        model.addAttribute("resumen", proveedor.obtener());
+        var resumen = proveedor.obtener();
+        model.addAttribute("resumen", resumen);
+        model.addAttribute("dashboardVista", DashboardPresentacion.desde(resumen));
         return "dashboard/index";
     }
 }

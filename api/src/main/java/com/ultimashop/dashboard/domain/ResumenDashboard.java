@@ -15,6 +15,24 @@ public record ResumenDashboard(
         BigDecimal ingresosServicios,
         List<ProductoResponse> productosStockBajo,
         List<MovimientoResponse> ultimosMovimientos,
-        List<VentaResponse> ventasRecientes
+        List<VentaResponse> ventasRecientes,
+        BigDecimal valorInventario,
+        long unidadesDisponibles,
+        long productosReponer,
+        long comprasPendientes,
+        long comprasRecibidas,
+        BigDecimal ventasTotales,
+        BigDecimal gananciaTotal,
+        BigDecimal margenTotal
 ) {
+    /** Contrato anterior, previo al resumen extendido. */
+    public ResumenDashboard(String zonaHoraria, long ventasHoy, BigDecimal ingresosHoy,
+                            BigDecimal ingresosProductos, BigDecimal ingresosServicios,
+                            List<ProductoResponse> productosStockBajo,
+                            List<MovimientoResponse> ultimosMovimientos,
+                            List<VentaResponse> ventasRecientes) {
+        this(zonaHoraria, ventasHoy, ingresosHoy, ingresosProductos, ingresosServicios,
+                productosStockBajo, ultimosMovimientos, ventasRecientes,
+                BigDecimal.ZERO, 0, 0, 0, 0, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+    }
 }

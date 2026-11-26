@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/main :: pagina('Dashboard', 'dashboard', ~{::contenido})}">
+<section th:fragment="contenido" class="dash" aria-labelledby="dashboard-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">PANEL GENERAL</span>
+            <h1 id="dashboard-titulo">Dashboard</h1>
+            <p>Lo importante de tu negocio: cuánto vendiste, cuánto ganas y qué necesita tu atención.
+                Zona horaria: <strong th:text="${resumen.zonaHoraria}">America/Bogota</strong>.</p>
+        </div>
+        <div class="heading-actions">
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <button class="secondary" type="button" data-modal-url="/compras/nueva" data-modal-titulo="Crear compra">
+                    <svg class="icono"><use href="#i-inventory"></use></svg>Nueva compra
+                </button>
+            </th:block>
+            <button class="primary" type="button" data-modal-url="/ventas/nueva" data-modal-titulo="Registrar venta">
+                <svg class="icono"><use href="#i-plus"></use></svg>Nueva venta
+            </button>
+        </div>
+    </div>
+
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+
+    <th:block th:with="ticket=${resumen.ventasHoy > 0 ? resumen.ingresosHoy / resumen.ventasHoy : 0},
+                       pctProductos=${resumen.ingresosHoy.signum() > 0 ? resumen.ingresosProductos * 100 / resumen.ingresosHoy : 0},
+                       pctMargen=${resumen.margenTotal.signum() > 0 ? (resumen.margenTotal.doubleValue() > 100 ? 100 : resumen.margenTotal.doubleValue()) : 0},
+                       totalStockBajo=${#lists.size(resumen.productosStockBajo)},
+                       pServicios=${resumen.ingresosHoy.signum() > 0 ? 100 - pctProductos : 0},
+                       pCosto=${resumen.ventasTotales.signum() > 0 ? 100 - pctMargen : 0},
+                       nAgotados=${resumen.productosStockBajo.?[stockActual <= 0].size()},
+                       maxVenta=${#lists.isEmpty(resumen.ventasRecientes) ? 0 : #aggregates.max(resumen.ventasRecientes.![total])}">
+
+        <!-- 1. Lo que requiere atención, siempre arriba -->
+        <div class="dash-alertas" th:if="${resumen.productosReponer > 0 or resumen.comprasPendientes > 0}" role="status">
+            <a class="dash-alerta warn" th:if="${resumen.productosReponer > 0}" th:href="@{/inventario(stockBajo=true)}">
+                <span class="dash-alerta-icono"><svg class="icono"><use href="#i-alert"></use></svg></span>
+                <span>
+                    <strong th:text="${resumen.productosReponer} + (${resumen.productosReponer == 1} ? ' producto por reponer' : ' productos por reponer')">3 productos por reponer</strong>
+                    <small>Están en su mínimo o por debajo. Revisa el inventario.</small>
+                </span>
+            </a>
+            <a class="dash-alerta info" th:if="${resumen.comprasPendientes > 0}" th:href="@{/compras}">
+                <span class="dash-alerta-icono"><svg class="icono"><use href="#i-inventory"></use></svg></span>
+                <span>
+                    <strong th:text="${resumen.comprasPendientes} + (${resumen.comprasPendientes == 1} ? ' compra pendiente' : ' compras pendientes')">2 compras pendientes</strong>
+                    <small>Borradores y pedidos que aún no se reciben.</small>
+                </span>
+            </a>
+        </div>
+
+        <!-- 2. Hoy: cuatro tarjetas del mismo tamaño -->
+        <section class="stats dash-kpis" aria-label="Resumen de hoy">
+            <article class="stat">
+                <div><span>Ingresos de hoy</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+                <strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.ingresosHoy, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                <small>Productos y servicios confirmados hoy</small>
+            </article>
+            <article class="stat">
+                <div><span>Ventas de hoy</span><i><svg class="icono"><use href="#i-cart"></use></svg></i></div>
+                <strong th:text="${resumen.ventasHoy}">0</strong>
+                <small>Ventas confirmadas en el día</small>
+            </article>
+            <article class="stat">
+                <div><span>Ticket promedio</span><i><svg class="icono"><use href="#i-grid"></use></svg></i></div>
+                <strong th:text="'$ ' + ${#numbers.formatDecimal(ticket, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                <small>Ingreso medio por venta hoy</small>
+            </article>
+            <article class="stat">
+                <div><span>Productos por reponer</span><i class="amber"><svg class="icono"><use href="#i-alert"></use></svg></i></div>
+                <strong th:text="${resumen.productosReponer}">0</strong>
+                <small>En su mínimo o por debajo</small>
+            </article>
+        </section>
+
+        <!-- 3. Rentabilidad -->
+        <h2 class="dash-titulo-seccion">Rentabilidad y capital</h2>
+        <section class="stats dash-kpis" aria-label="Rentabilidad y capital">
+            <article class="stat">
+                <div><span>Ganancia acumulada</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+                <strong class="positivo" th:text="'$ ' + ${#numbers.formatDecimal(resumen.gananciaTotal, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                <small>Ventas menos costo FIFO</small>
+            </article>
+            <article class="stat">
+                <div><span>Margen</span><i><svg class="icono"><use href="#i-grid"></use></svg></i></div>
+                <strong th:text="${#numbers.formatDecimal(resumen.margenTotal, 1, 1)} + ' %'">0 %</strong>
+                <div class="dash-barra" role="img" th:attr="aria-label='Margen ' + ${resumen.margenTotal} + ' por ciento'">
+                    <span th:style="'width:' + ${#numbers.formatDecimal(pctMargen, 1, 1, 'POINT')} + '%'"></span>
+                </div>
+                <small>Sobre ventas acumuladas</small>
+            </article>
+            <article class="stat">
+                <div><span>Ventas acumuladas</span><i><svg class="icono"><use href="#i-cart"></use></svg></i></div>
+                <strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.ventasTotales, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                <small>Historial completo</small>
+            </article>
+            <article class="stat">
+                <div><span>Valor del inventario</span><i><svg class="icono"><use href="#i-inventory"></use></svg></i></div>
+                <strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.valorInventario, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                <small>Costo de los lotes disponibles</small>
+            </article>
+        </section>
+
+        <!-- 4. Vista rápida en gráficos -->
+        <h2 class="dash-titulo-seccion">Vista rápida</h2>
+        <th:block th:with="pAgot=${totalStockBajo > 0 ? nAgotados * 100 / totalStockBajo : 0},
+                           pBajo=${totalStockBajo > 0 ? 100 - (nAgotados * 100 / totalStockBajo) : 0}">
+        <section class="dash-graficos" aria-label="Gráficos del negocio">
+
+            <article class="dash-grafico">
+                <h3>Ingresos de hoy</h3>
+                <div class="dash-donut">
+                    <svg viewBox="0 0 36 36" role="img"
+                         th:attr="aria-label='Productos ' + ${#numbers.formatDecimal(pctProductos, 1, 0)} + ' por ciento y servicios ' + ${#numbers.formatDecimal(pServicios, 1, 0)} + ' por ciento'">
+                        <circle class="pista" cx="18" cy="18" r="15.9155"/>
+                        <circle class="seg-a" cx="18" cy="18" r="15.9155"
+                                th:style="'stroke-dasharray:' + ${#numbers.formatDecimal(pctProductos, 1, 1, 'POINT')} + ' ' + ${#numbers.formatDecimal(100 - pctProductos, 1, 1, 'POINT')} + ';stroke-dashoffset:25'"/>
+                        <circle class="seg-b" cx="18" cy="18" r="15.9155"
+                                th:style="'stroke-dasharray:' + ${#numbers.formatDecimal(pServicios, 1, 1, 'POINT')} + ' ' + ${#numbers.formatDecimal(100 - pServicios, 1, 1, 'POINT')} + ';stroke-dashoffset:' + ${#numbers.formatDecimal(25 - pctProductos, 1, 1, 'POINT')}"/>
+                    </svg>
+                    <div class="dash-donut-centro">
+                        <strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.ingresosHoy, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                        <small>total hoy</small>
+                    </div>
+                </div>
+                <ul class="dash-leyenda">
+                    <li><span><b class="dot a"></b>Productos</span><strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.ingresosProductos, 1, 'POINT', 0, 'COMMA')}">$ 0</strong></li>
+                    <li><span><b class="dot b"></b>Servicios</span><strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.ingresosServicios, 1, 'POINT', 0, 'COMMA')}">$ 0</strong></li>
+                </ul>
+            </article>
+
+            <article class="dash-grafico">
+                <h3>Ganancia vs costo</h3>
+                <div class="dash-donut">
+                    <svg viewBox="0 0 36 36" role="img"
+                         th:attr="aria-label='Margen de ganancia ' + ${resumen.margenTotal} + ' por ciento sobre las ventas acumuladas'">
+                        <circle class="pista" cx="18" cy="18" r="15.9155"/>
+                        <circle class="seg-ok" cx="18" cy="18" r="15.9155"
+                                th:style="'stroke-dasharray:' + ${#numbers.formatDecimal(pctMargen, 1, 1, 'POINT')} + ' ' + ${#numbers.formatDecimal(100 - pctMargen, 1, 1, 'POINT')} + ';stroke-dashoffset:25'"/>
+                        <circle class="seg-b" cx="18" cy="18" r="15.9155"
+                                th:style="'stroke-dasharray:' + ${#numbers.formatDecimal(pCosto, 1, 1, 'POINT')} + ' ' + ${#numbers.formatDecimal(100 - pCosto, 1, 1, 'POINT')} + ';stroke-dashoffset:' + ${#numbers.formatDecimal(25 - pctMargen, 1, 1, 'POINT')}"/>
+                    </svg>
+                    <div class="dash-donut-centro">
+                        <strong th:text="${#numbers.formatDecimal(resumen.margenTotal, 1, 1)} + ' %'">0 %</strong>
+                        <small>de margen</small>
+                    </div>
+                </div>
+                <ul class="dash-leyenda">
+                    <li><span><b class="dot ok"></b>Ganancia</span><strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.gananciaTotal, 1, 'POINT', 0, 'COMMA')}">$ 0</strong></li>
+                    <li><span><b class="dot b"></b>Costo</span><strong th:text="'$ ' + ${#numbers.formatDecimal(resumen.ventasTotales - resumen.gananciaTotal, 1, 'POINT', 0, 'COMMA')}">$ 0</strong></li>
+                </ul>
+            </article>
+
+            <article class="dash-grafico">
+                <h3>Estado del stock</h3>
+                <div class="dash-donut">
+                    <svg viewBox="0 0 36 36" role="img"
+                         th:attr="aria-label=${totalStockBajo == 0 ? 'Todos los productos tienen stock suficiente' : nAgotados + ' agotados y ' + (totalStockBajo - nAgotados) + ' con stock bajo'}">
+                        <circle class="pista" cx="18" cy="18" r="15.9155"/>
+                        <circle class="seg-ok" cx="18" cy="18" r="15.9155" th:if="${totalStockBajo == 0}" style="stroke-dasharray:100 0;stroke-dashoffset:25"/>
+                        <circle class="seg-bad" cx="18" cy="18" r="15.9155" th:if="${totalStockBajo > 0}"
+                                th:style="'stroke-dasharray:' + ${#numbers.formatDecimal(pAgot, 1, 1, 'POINT')} + ' ' + ${#numbers.formatDecimal(100 - pAgot, 1, 1, 'POINT')} + ';stroke-dashoffset:25'"/>
+                        <circle class="seg-warn" cx="18" cy="18" r="15.9155" th:if="${totalStockBajo > 0}"
+                                th:style="'stroke-dasharray:' + ${#numbers.formatDecimal(pBajo, 1, 1, 'POINT')} + ' ' + ${#numbers.formatDecimal(100 - pBajo, 1, 1, 'POINT')} + ';stroke-dashoffset:' + ${#numbers.formatDecimal(25 - pAgot, 1, 1, 'POINT')}"/>
+                    </svg>
+                    <div class="dash-donut-centro">
+                        <strong th:text="${totalStockBajo == 0} ? 'OK' : ${totalStockBajo}">0</strong>
+                        <small th:text="${totalStockBajo == 0} ? 'sin alertas' : 'en alerta'">en alerta</small>
+                    </div>
+                </div>
+                <ul class="dash-leyenda">
+                    <li><span><b class="dot bad"></b>Agotados</span><strong th:text="${nAgotados}">0</strong></li>
+                    <li><span><b class="dot warn"></b>Stock bajo</span><strong th:text="${totalStockBajo - nAgotados}">0</strong></li>
+                </ul>
+            </article>
+
+            <article class="dash-grafico">
+                <h3>Ventas de hoy</h3>
+                <ul class="dash-barras" th:if="${!resumen.ventasRecientes.isEmpty()}">
+                    <li th:each="venta : ${resumen.ventasRecientes}">
+                        <div>
+                            <span class="sku" th:text="'#' + ${venta.id}">#0</span>
+                            <strong th:text="'$ ' + ${#numbers.formatDecimal(venta.total, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+                        </div>
+                        <div class="dash-barra" aria-hidden="true">
+                            <span th:style="'width:' + ${#numbers.formatDecimal(maxVenta > 0 ? venta.total * 100 / maxVenta : 0, 1, 1, 'POINT')} + '%'"></span>
+                        </div>
+                    </li>
+                </ul>
+                <p class="nota" th:if="${resumen.ventasRecientes.isEmpty()}">Cuando registres ventas hoy, verás aquí cuál fue la más grande.</p>
+            </article>
+        </section>
+        </th:block>
+
+        <!-- 5. Detalle operativo -->
+        <div class="dash-main">
+            <div class="dash-col">
+                <section class="panel" aria-labelledby="ventas-hoy-titulo">
+                    <div class="panel-top">
+                        <div>
+                            <h2 id="ventas-hoy-titulo">Ventas recientes de hoy</h2>
+                            <span class="count-badge" th:text="${#lists.size(resumen.ventasRecientes)}">0</span>
+                        </div>
+                        <a class="text-button" th:href="@{/ventas}">Ver historial completo <svg class="icono"><use href="#i-arrow"></use></svg></a>
+                    </div>
+                    <div class="table-scroll" th:if="${!resumen.ventasRecientes.isEmpty()}">
+                        <table class="tabla">
+                            <thead>
+                            <tr><th>Venta</th><th>Fecha</th><th>Productos</th><th>Servicios</th><th>Total</th><th>Ganancia</th><th>Detalle</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="venta : ${resumen.ventasRecientes}">
+                                <td data-label="Venta"><span class="sku" th:text="'#' + ${venta.id}">#0</span></td>
+                                <td data-label="Fecha" th:text="${venta.fecha}"></td>
+                                <td data-label="Productos" th:text="'$ ' + ${#numbers.formatDecimal(venta.totalProductos, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                                <td data-label="Servicios" th:text="'$ ' + ${#numbers.formatDecimal(venta.totalServicios, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                                <td data-label="Total"><strong th:text="'$ ' + ${#numbers.formatDecimal(venta.total, 1, 'POINT', 0, 'COMMA')}">$ 0</strong></td>
+                                <td data-label="Ganancia">
+                                    <span class="positivo" th:if="${venta.costoRegistrado}" th:text="'$ ' + ${#numbers.formatDecimal(venta.ganancia, 1, 'POINT', 0, 'COMMA')}">$ 0</span>
+                                    <span class="nota" th:unless="${venta.costoRegistrado}">Sin costo</span>
+                                </td>
+                                <td class="celda-acciones" data-label="Detalle">
+                                    <a class="text-button" th:href="@{/ventas/{id}(id=${venta.id})}">Abrir</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" th:if="${resumen.ventasRecientes.isEmpty()}">
+                        <span class="product-avatar"><svg class="icono"><use href="#i-cart"></use></svg></span>
+                        <h3>No hay ventas registradas hoy</h3>
+                        <p>Registra tu primera venta del día y aquí verás el total, el ticket promedio y la ganancia.</p>
+                        <button class="primary" type="button" data-modal-url="/ventas/nueva" data-modal-titulo="Registrar venta">
+                            <svg class="icono"><use href="#i-plus"></use></svg>Nueva venta
+                        </button>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="movimientos-recientes-titulo">
+                    <div class="panel-top">
+                        <div>
+                            <h2 id="movimientos-recientes-titulo">Últimos movimientos</h2>
+                            <span class="count-badge" th:text="${#lists.size(resumen.ultimosMovimientos)}">0</span>
+                        </div>
+                        <a class="text-button" th:href="@{/movimientos}">Ver todos</a>
+                    </div>
+                    <div class="table-scroll" th:if="${!resumen.ultimosMovimientos.isEmpty()}">
+                        <table class="tabla">
+                            <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cambio</th></tr></thead>
+                            <tbody>
+                            <tr th:each="movimiento : ${resumen.ultimosMovimientos}">
+                                <td data-label="Fecha" th:text="${movimiento.fechaLocal}"></td>
+                                <td data-label="Producto">
+                                    <strong th:text="${movimiento.nombreProducto}">Producto</strong>
+                                    <small th:text="${movimiento.codigoProducto}">COD</small>
+                                </td>
+                                <td data-label="Tipo">
+                                    <span class="pill" th:classappend="${movimiento.tipo.name() == 'ENTRADA'} ? 'green' : (${movimiento.tipo.name() == 'SALIDA'} ? 'neutral' : 'amber')"
+                                          th:text="${movimiento.tipo}">ENTRADA</span>
+                                </td>
+                                <td data-label="Cambio"
+                                    th:classappend="${movimiento.cambio >= 0} ? 'positivo' : 'negativo'"
+                                    th:text="${movimiento.cambio >= 0} ? '+' + ${movimiento.cambio} : ${movimiento.cambio}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="empty" th:if="${resumen.ultimosMovimientos.isEmpty()}">
+                        <h3>Todavía no hay movimientos</h3>
+                        <p>Entradas, ajustes y salidas por venta aparecerán aquí.</p>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="dash-col" aria-label="Inventario y compras">
+                <section class="panel" aria-labelledby="stock-bajo-titulo">
+                    <div class="panel-top">
+                        <div>
+                            <h2 id="stock-bajo-titulo">Stock bajo</h2>
+                            <span class="count-badge" th:text="${totalStockBajo}">0</span>
+                        </div>
+                        <a class="text-button" th:href="@{/inventario(stockBajo=true)}">Ver inventario</a>
+                    </div>
+                    <ul class="dash-stock" th:if="${totalStockBajo > 0}">
+                        <li class="dash-stock-item" th:each="producto, it : ${resumen.productosStockBajo}" th:if="${it.index < 4}">
+                            <div class="dash-stock-fila">
+                                <span>
+                                    <strong th:text="${producto.nombre}">Producto</strong>
+                                    <small th:text="${producto.codigo}">COD</small>
+                                </span>
+                                <span class="dash-stock-estado">
+                                    <span class="pill" th:classappend="${producto.stockActual <= 0} ? 'red' : 'amber'"
+                                          th:text="${producto.stockActual <= 0} ? 'Agotado' : 'Bajo'">Bajo</span>
+                                    <small th:text="${producto.stockActual} + ' / mín. ' + ${producto.stockMinimo}">0 / mín. 0</small>
+                                </span>
+                            </div>
+                            <div class="dash-barra" th:classappend="${producto.stockActual <= 0} ? 'critica'" aria-hidden="true">
+                                <span th:style="'width:' + (${producto.stockMinimo > 0 and producto.stockActual > 0} ? ${(producto.stockActual * 100 / producto.stockMinimo > 100 ? 100 : producto.stockActual * 100 / producto.stockMinimo)} : 0) + '%'"></span>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="dash-mas" th:if="${totalStockBajo > 4}">
+                        <a class="text-button" th:href="@{/inventario(stockBajo=true)}" th:text="'Ver los ' + ${totalStockBajo - 4} + ' restantes'">Ver los restantes</a>
+                    </div>
+                    <div class="empty" th:if="${totalStockBajo == 0}">
+                        <h3>Sin alertas de stock</h3>
+                        <p>Ningún producto activo está en su mínimo o por debajo.</p>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="inventario-compras-titulo">
+                    <div class="panel-top">
+                        <div><h2 id="inventario-compras-titulo">Inventario y compras</h2></div>
+                    </div>
+                    <dl class="dash-datos">
+                        <div><dt>Unidades disponibles</dt><dd th:text="${#numbers.formatDecimal(resumen.unidadesDisponibles, 1, 'POINT', 0, 'COMMA')}">0</dd></div>
+                        <div><dt>Productos por reponer</dt><dd th:text="${resumen.productosReponer}">0</dd></div>
+                        <div><dt>Compras pendientes</dt><dd th:text="${resumen.comprasPendientes}">0</dd></div>
+                        <div><dt>Compras recibidas</dt><dd th:text="${resumen.comprasRecibidas}">0</dd></div>
+                    </dl>
+                    <div class="panel-foot">
+                        <a class="text-button" th:href="@{/compras}">Ver compras</a>
+                        <a class="text-button" th:href="@{/inventario}">Ver inventario</a>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </th:block>
+
+    <div class="dash-nota">
+        <svg class="icono"><use href="#i-refresh"></use></svg>
+        <p>El resumen puede actualizarse de forma asíncrona mediante RabbitMQ; stock y movimientos se consultan siempre de las tablas operativas.
+            <a class="text-button" th:href="@{/integracion}">Ver estado de integración</a></p>
+    </div>
+</section>
+</html>

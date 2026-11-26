@@ -17,20 +17,23 @@ import com.ultimashop.dashboard.web.DashboardApiController;
 import com.ultimashop.inventario.dto.ApiError;
 import com.ultimashop.movimientos.web.MovimientoApiController;
 import com.ultimashop.servicios.web.ServicioApiController;
+import com.ultimashop.tienda.web.TiendaApiController;
 import com.ultimashop.ventas.web.VentaApiController;
 
-@RestControllerAdvice(assignableTypes = {
+@RestControllerAdvice(assignableTypes = {com.ultimashop.servicios.web.SuscripcionApiController.class,
         ProductoApiController.class,
         ServicioApiController.class,
         VentaApiController.class,
         MovimientoApiController.class,
-        DashboardApiController.class
+        DashboardApiController.class,
+        TiendaApiController.class
 })
 public class ManejadorErroresApi {
 
     @ExceptionHandler(ErrorComun.class)
     public ResponseEntity<ApiError> reglasDeNegocio(ErrorComun ex) {
-        return construir(ex.getStatus(), ex.getMessage(), null);
+        Map<String, String> campos = ex.getCampos().isEmpty() ? null : new LinkedHashMap<>(ex.getCampos());
+        return construir(ex.getStatus(), ex.getMessage(), campos);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

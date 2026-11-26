@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/main :: pagina('Inventario', 'inventario', ~{::contenido})}">
 <section th:fragment="contenido" aria-labelledby="inventario-titulo">
     <div class="page-heading">
@@ -10,13 +11,16 @@
         </div>
         <div class="heading-actions">
             <a class="secondary" th:href="@{/}"><svg class="icono"><use href="#i-grid"></use></svg>Inicio</a>
-            <a class="primary" th:href="@{/inventario/productos/nuevo}">
-                <svg class="icono"><use href="#i-plus"></use></svg>Nuevo producto
-            </a>
+            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                <button class="primary" type="button" data-modal-url="/inventario/productos/nuevo"
+                        data-modal-titulo="Crear producto">
+                    <svg class="icono"><use href="#i-plus"></use></svg>Nuevo producto
+                </button>
+            </th:block>
         </div>
     </div>
 
-    <div class="banner exito" th:if="${mensaje}" role="status" th:text="${mensaje}"></div>
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
     <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
 
     <section class="stats" aria-label="Resumen del inventario">
@@ -104,22 +108,30 @@
                         <span class="pill red" th:unless="${p.activo}">Inactivo</span>
                     </td>
                     <td data-label="Movimientos">
-                        <div class="row-actions">
-                            <button type="button" class="text-button" th:disabled="${!p.activo}"
-                                    th:attr="data-dialog-open='dialogo-entrada-' + ${p.id}">Entrada</button>
-                            <button type="button" class="text-button" th:disabled="${!p.activo}"
-                                    th:attr="data-dialog-open='dialogo-ajuste-' + ${p.id}">Ajuste</button>
-                        </div>
+                        <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                            <div class="row-actions">
+                                <button type="button" class="text-button" th:disabled="${!p.activo}"
+                                        th:attr="data-dialog-open='dialogo-entrada-' + ${p.id}">Entrada</button>
+                                <button type="button" class="text-button" th:disabled="${!p.activo}"
+                                        th:attr="data-dialog-open='dialogo-ajuste-' + ${p.id}">Ajuste</button>
+                            </div>
+                        </th:block>
                     </td>
                     <td class="celda-acciones" data-label="Acciones">
                         <div class="row-actions">
-                            <a class="text-button" th:href="@{/inventario/productos/{id}/editar(id=${p.id})}">Editar</a>
+                            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                                <button type="button" class="text-button"
+                                        th:attr="data-modal-url=@{/inventario/productos/{id}/editar(id=${p.id})},
+                                                 data-modal-titulo='Editar producto'">Editar</button>
+                            </th:block>
                             <a class="text-button" th:href="@{/inventario/productos/{id}/movimientos(id=${p.id})}">Historial</a>
-                            <button type="button" class="text-button" th:classappend="${p.activo} ? 'danger'"
-                                    th:text="${p.activo} ? 'Desactivar' : 'Activar'"
-                                    th:attr="data-confirmar-estado=@{/inventario/productos/{id}/activo(id=${p.id})},
-                                             data-activo=${p.activo} ? 'false' : 'true',
-                                             data-mensaje=${p.activo} ? '¿Desactivar ' + ${p.nombre} + '? Sus datos se conservan y no admitirá movimientos.' : '¿Activar ' + ${p.nombre} + '? Podrá volver a registrar entradas y ajustes.'">Desactivar</button>
+                            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                                <button type="button" class="text-button" th:classappend="${p.activo} ? 'danger'"
+                                        th:text="${p.activo} ? 'Desactivar' : 'Activar'"
+                                        th:attr="data-confirmar-estado=@{/inventario/productos/{id}/activo(id=${p.id})},
+                                                 data-activo=${p.activo} ? 'false' : 'true',
+                                                 data-mensaje=${p.activo} ? '¿Desactivar ' + ${p.nombre} + '? Sus datos se conservan y no admitirá movimientos.' : '¿Activar ' + ${p.nombre} + '? Podrá volver a registrar entradas y ajustes.'">Desactivar</button>
+                            </th:block>
                         </div>
                     </td>
                 </tr>
@@ -133,7 +145,10 @@
             <h3 th:unless="${q != null and !q.isEmpty()}">Dale un lugar a tus productos</h3>
             <p th:if="${q != null and !q.isEmpty()}">Pruebe con otro código o nombre, o cambie los filtros.</p>
             <p th:unless="${q != null and !q.isEmpty()}">Cree el primer producto. Comenzará con existencias en cero.</p>
-            <a class="primary" th:href="@{/inventario/productos/nuevo}">Nuevo producto</a>
+            <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+                <button class="primary" type="button" data-modal-url="/inventario/productos/nuevo"
+                        data-modal-titulo="Crear producto">Nuevo producto</button>
+            </th:block>
         </div>
 
         <div class="panel-foot">
@@ -142,10 +157,12 @@
         </div>
     </section>
 
+    <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
     <th:block th:each="p : ${productos}">
         <dialog class="dialog" th:id="'dialogo-entrada-' + ${p.id}"
                 th:attr="aria-labelledby='titulo-entrada-' + ${p.id}">
             <form method="post" th:action="@{/inventario/productos/{id}/entradas(id=${p.id})}">
+                <input type="hidden" name="volver" th:value="${volver}">
                 <header>
                     <div>
                         <span class="eyebrow">MOVIMIENTO</span>
@@ -168,6 +185,7 @@
         <dialog class="dialog" th:id="'dialogo-ajuste-' + ${p.id}"
                 th:attr="aria-labelledby='titulo-ajuste-' + ${p.id}">
             <form method="post" th:action="@{/inventario/productos/{id}/ajustes(id=${p.id})}">
+                <input type="hidden" name="volver" th:value="${volver}">
                 <header>
                     <div>
                         <span class="eyebrow">MOVIMIENTO</span>
@@ -190,9 +208,11 @@
             </form>
         </dialog>
     </th:block>
+    </th:block>
 
     <dialog class="dialog" id="dialogo-estado" aria-labelledby="titulo-estado">
         <form method="post">
+            <input type="hidden" name="volver" th:value="${volver}">
             <header>
                 <div>
                     <span class="eyebrow">CONFIRMACIÓN</span>

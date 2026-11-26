@@ -12,8 +12,19 @@ public record VentaDetalleResponse(
         String codigo,
         int cantidad,
         BigDecimal precioUnitario,
-        BigDecimal subtotal
+        BigDecimal subtotal,
+        Long varianteId,
+        BigDecimal costoUnitario,
+        BigDecimal costoSubtotal
 ) {
+    /** Contrato anterior, sin costos. */
+    public VentaDetalleResponse(Long id, String tipo, Long referenciaId, String nombre,
+                                String codigo, int cantidad, BigDecimal precioUnitario,
+                                BigDecimal subtotal) {
+        this(id, tipo, referenciaId, nombre, codigo, cantidad, precioUnitario, subtotal,
+                null, BigDecimal.ZERO, BigDecimal.ZERO);
+    }
+
     public static VentaDetalleResponse desde(VentaDetalle detalle) {
         return new VentaDetalleResponse(
                 detalle.getId(), detalle.getTipo().name(), detalle.getReferenciaId(),

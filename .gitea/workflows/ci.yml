@@ -16,6 +16,9 @@ jobs:
           git clone http://gitea:3000/jean/UltimaShop.git codigo
           cd codigo
           git checkout "$GITHUB_SHA"
+      - name: Probar y compilar Vue con Node aislado
+        working-directory: codigo
+        run: docker run --rm -v "$PWD/movil:/src" -w /src -e VITE_API_PREFIX= node:24-alpine sh -c "npm ci && npm test && npm run build"
       - name: Verificar API con PostgreSQL aislado
         working-directory: codigo/api
         run: bash ./mvnw -B -ntp clean verify

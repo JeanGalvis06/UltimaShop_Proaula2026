@@ -6,7 +6,7 @@
         <div>
             <span class="eyebrow">REGISTRO COMERCIAL</span>
             <h1 id="venta-form-titulo">Nueva venta</h1>
-            <p>Agregue productos y servicios con cantidades enteras positivas. El total provisional es orientativo: los importes definitivos se calculan en el servidor.</p>
+            <p>Elija la presentación vendida y el precio realmente cobrado. El servidor calcula totales, descuenta el lote FIFO correspondiente y guarda el costo y la ganancia.</p>
         </div>
         <div class="heading-actions">
             <a class="secondary" th:href="@{/ventas}">Volver al historial</a>
@@ -19,46 +19,72 @@
         <div class="panel-top">
             <div>
                 <h2 id="items-form-titulo">Ítems de la venta</h2>
-                <span class="count-badge" th:text="${#lists.size(ventaForm.items)}">1</span>
+                <span class="count-badge" data-items-count th:text="${#lists.size(ventaForm.items)}">1</span>
             </div>
             <button class="secondary" type="button" id="agregar-item">
                 <svg class="icono"><use href="#i-plus"></use></svg>Agregar ítem
             </button>
         </div>
         <div class="panel-body">
-            <form th:action="@{/ventas/nueva}" th:object="${ventaForm}" method="post" data-venta-form>
+            <form th:action="@{/ventas/nueva}" th:object="${ventaForm}" method="post" novalidate data-venta-form>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="volver" th:value="${volver}">
                 <input type="hidden" th:field="*{claveIdempotencia}">
                 <div th:if="${#fields.hasErrors('claveIdempotencia')}" class="banner error" role="alert"
                      th:text="${#fields.errors('claveIdempotencia')[0]}"></div>
 
+                <div class="form-grid">
+                    <label>Cliente (opcional)
+                        <input th:field="*{cliente}" maxlength="120" placeholder="Ej. Cliente ficticio">
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('cliente')}" th:errors="*{cliente}"></small>
+                    </label>
+                    <label>Referencia (opcional)
+                        <input th:field="*{referencia}" maxlength="120" placeholder="Ej. Pedido 204">
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('referencia')}" th:errors="*{referencia}"></small>
+                    </label>
+                    <label>Descuento (COP)
+                        <input data-descuento th:field="*{descuento}" type="number" min="0" step="0.01" inputmode="decimal">
+                        <small class="aviso-campo" th:if="${#fields.hasErrors('descuento')}" th:errors="*{descuento}"></small>
+                    </label>
+                </div>
+
                 <div id="items-container">
-                    <div class="item-row" th:each="item, estado : *{items}">
+                    <div class="item-row venta-item" th:each="item, estado : *{items}">
                         <label>
                             <span>Tipo</span>
                             <select class="item-tipo" th:field="*{items[__${estado.index}__].tipo}">
                                 <option value="PRODUCTO">Producto</option>
-                                <option value="SERVICIO">Servicio</option>
+
                             </select>
                         </label>
                         <label>
-                            <span>Producto o servicio</span>
+                            <span>Producto</span>
                             <select class="item-referencia" th:field="*{items[__${estado.index}__].referenciaId}">
                                 <option value="">Seleccione…</option>
                                 <optgroup label="Productos">
                                     <option th:each="producto : ${productos}"
                                             th:value="${producto.id}"
                                             th:attr="data-tipo='PRODUCTO',data-precio=${producto.precio}"
-                                            th:text="${producto.codigo} + ' · ' + ${producto.nombre} + ' — ' + ${#numbers.formatDecimal(producto.precio, 1, 2)}"></option>
-                                </optgroup>
-                                <optgroup label="Servicios">
-                                    <option th:each="servicio : ${servicios}"
-                                            th:value="${servicio.id}"
-                                            th:attr="data-tipo='SERVICIO',data-precio=${servicio.precio}"
-                                            th:text="${servicio.nombre} + ' — ' + ${#numbers.formatDecimal(servicio.precio, 1, 2)}"></option>
+                                            th:text="${producto.codigo} + ' · ' + ${producto.nombre}"></option>
                                 </optgroup>
                             </select>
                             <small class="aviso-campo" th:if="${#fields.hasErrors('items[__${estado.index}__].referenciaId')}"
                                    th:errors="*{items[__${estado.index}__].referenciaId}"></small>
+                        </label>
+                        <label>
+                            <span>Referencia disponible</span>
+                            <select class="item-variante" th:field="*{items[__${estado.index}__].varianteId}">
+                                <option value="">Primera presentación del producto</option>
+                                <optgroup th:each="producto : ${productos}" th:label="${producto.codigo}">
+                                    <option th:each="variante : ${variantes}"
+                                            th:if="${variante.activo and variante.productoId == producto.id}"
+                                            th:value="${variante.id}"
+                                            th:attr="data-producto=${producto.id},data-precio=${variante.precioSugerido},data-seguimiento=${variante.seguimiento}"
+                                            th:text="${variante.sku} + ' · disp. ' + ${variante.stock} + ' · ' + ${#numbers.formatDecimal(variante.precioSugerido, 1, 2)}"></option>
+                                </optgroup>
+                            </select>
+                            <small class="aviso-campo" th:if="${#fields.hasErrors('items[__${estado.index}__].varianteId')}"
+                                   th:errors="*{items[__${estado.index}__].varianteId}"></small>
                         </label>
                         <label>
                             <span>Cantidad</span>
@@ -66,6 +92,25 @@
                                    th:field="*{items[__${estado.index}__].cantidad}">
                             <small class="aviso-campo" th:if="${#fields.hasErrors('items[__${estado.index}__].cantidad')}"
                                    th:errors="*{items[__${estado.index}__].cantidad}"></small>
+                        </label>
+                        <label>
+                            <span>Precio cobrado (COP)</span>
+                            <input class="item-precio" type="number" min="0" step="0.01" inputmode="decimal"
+                                   th:field="*{items[__${estado.index}__].precioUnitario}"
+                                   placeholder="Usar precio sugerido">
+                            <small class="aviso-campo" th:if="${#fields.hasErrors('items[__${estado.index}__].precioUnitario')}"
+                                   th:errors="*{items[__${estado.index}__].precioUnitario}"></small>
+                        </label>
+                        <label class="unidades-item" hidden>
+                            <span>Unidades a retirar</span>
+                            <select class="item-unidades" multiple size="3"
+                                    th:field="*{items[__${estado.index}__].unidadIds}">
+                                <option th:each="unidad : ${unidades}"
+                                        th:value="${unidad.id}"
+                                        th:attr="data-variante=${unidad.varianteId}"
+                                        th:text="${unidad.codigo} + ' · ' + (${unidad.serial} ?: 'sin serial')"></option>
+                            </select>
+                            <small class="aviso-campo">Seleccione tantas unidades como la cantidad vendida.</small>
                         </label>
                         <div class="item-subtotal">
                             <span>Subtotal</span>
@@ -76,14 +121,15 @@
                 </div>
 
                 <div class="venta-total">
-                    <span>Total provisional</span>
-                    <strong id="total-provisional" data-total-provisional>$ 0.00</strong>
+                    <div><span>Subtotal</span><strong data-total-bruto>$ 0.00</strong></div>
+                    <div><span>Descuento</span><strong data-total-descuento>$ 0.00</strong></div>
+                    <div><span>Total provisional</span><strong id="total-provisional" data-total-provisional>$ 0.00</strong></div>
                 </div>
-                <p class="nota">El servidor ignora cualquier importe enviado por el navegador: toma el precio vigente de productos y servicios, valida existencias y graba el detalle histórico.</p>
+                <p class="nota">Revisa cantidades, precios y descuento antes de confirmar. La ganancia se calcula con el costo de los productos.</p>
 
                 <div class="form-actions">
-                    <a class="secondary" th:href="@{/ventas}">Cancelar</a>
-                    <button class="primary" type="submit">Confirmar venta</button>
+                    <a class="secondary" th:href="@{/ventas}" data-modal-close>Cancelar</a>
+                    <button class="primary" type="submit" data-venta-submit>Confirmar venta</button>
                 </div>
             </form>
         </div>
@@ -97,7 +143,7 @@
         <svg class="icono"><use href="#i-refresh"></use></svg>
         <div>
             <strong>Una sola transacción</strong>
-            <p>Confirmar descuenta existencias, registra la salida, guarda el detalle y deja el evento listo para Lewis.</p>
+            <p>Confirmar descuenta el lote elegido, registra la salida, guarda el detalle con costos y deja el evento listo para Lewis.</p>
         </div>
     </div>
 </section>

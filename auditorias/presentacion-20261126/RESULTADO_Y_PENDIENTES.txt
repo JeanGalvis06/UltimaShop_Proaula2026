@@ -1,0 +1,85 @@
+ULTIMA SHOP — CAMBIOS PARA PRESENTACIÓN
+Fecha: 26 de noviembre de 2026
+Proyecto: C:\Jean_Project\Proaula_2026
+
+CAMBIOS IMPLEMENTADOS
+
+1. Los botones de alta abren una ventana que contiene solamente el formulario.
+   El escritorio reutiliza sus formularios con ventana=1; desaparecen la barra
+   lateral y la cabecera dentro de la ventana, también cuando hay validaciones.
+   Se corrigió el estilo que hacía visibles los diálogos cerrados de Vue.
+   Las ventas guardan el borrador, pero no abren el formulario sin pulsar el botón.
+
+2. Se conserva el contenedor de contenido con sus márgenes. Los formularios tienen
+   campos distribuidos en columnas y se adaptan a una columna en pantallas pequeñas.
+   Los botones principales del móvil tienen ancho suficiente para su etiqueta.
+
+3. Navegación operativa: Dashboard, Ventas, Inventario, Servicios, Pedidos,
+   Movimientos. Se eliminó Variantes como módulo independiente. Sus registros,
+   lotes y referencias siguen disponibles dentro de Inventario para conservar
+   las existencias y el historial. /modulos redirige al Dashboard.
+
+4. Cabecera: menú Mi perfil con iniciales y Cerrar sesión. El nombre de usuario
+   y el botón Módulos ya no aparecen. La edición de perfil y Usuarios son ADMIN.
+
+5. Único administrador: admin / Admin Demo. Las demás cuentas existentes pasan a
+   EMPRENDEDOR, con permisos operativos para catálogo, existencias, ventas,
+   pedidos, recepción y servicios. Sus contraseñas y estados se conservaron.
+   Las invitaciones y el registro público no permiten crear otro administrador.
+
+6. Servicios: planes con tarifa y periodicidad diaria, semanal, mensual o anual;
+   suscripciones con cliente, contacto, inicio, vencimiento, estado e historial.
+   Renovación manual; cancelar conserva el historial. La tarifa acordada no cambia
+   al editar el catálogo. No se realizan cobros ni renovaciones automáticos.
+   Una renovación repetida o simultánea no agrega dos períodos.
+   Los servicios nuevos se registran en Servicios y no como ítems de venta.
+   Las ventas históricas con servicios se conservaron.
+
+7. Crear usuario está disponible en el login. El registro genera una cuenta
+   Emprendedor pendiente y un enlace de confirmación de un solo uso. La contraseña
+   se establece al confirmar. El formulario informa cuando el envío falla.
+   No se habilita la cuenta sin confirmación ni se afirma que el correo llegó.
+   Se corrigió la carga de JavaScript como módulo en login y registro.
+
+VERIFICACIÓN EJECUTADA
+
+- Compilación integrada completa: BUILD SUCCESS; 86 pruebas Java, sin fallos ni
+  errores, y 79 pruebas Vue aprobadas.
+- Después se añadieron dos casos de enlaces inexistentes/períodos inválidos:
+  PresentacionIntegracionTest volvió a pasar con 13 pruebas contra PostgreSQL
+  real mediante Testcontainers. Sus 11 casos originales ya estaban en las 86.
+- Vue se volvió a probar y compilar después de las correcciones visuales.
+- El paquete final se reconstruye con las mismas fuentes; las últimas correcciones
+  de presentación no repitieron toda la suite Java.
+- Recorrido de navegador real con una cuenta Emprendedor existente: seis módulos,
+  apertura de formularios, acceso denegado a Usuarios y Perfil; sin envíos de
+  formularios ni nuevos datos comerciales en la base del proyecto.
+- Evidencias: 20 PNG y verificacion-pantallas.json en evidencias/.
+  Escritorio 1440x1000 y móvil 390x844. Sin errores JavaScript ni desbordamientos.
+  Se inspeccionaron visualmente capturas prioritarias, incluyendo venta,
+  producto, pedidos, servicios, suscripción y formulario de plan anual.
+- Se compararon cantidades y una huella de las contraseñas antes/después de las
+  migraciones: productos, ventas, movimientos, cuentas y contraseñas conservados.
+  No se incluyen la huella, respaldos de base ni credenciales en esta carpeta.
+
+MIGRACIONES NUEVAS
+
+V15__emprendedores_administrador_unico.sql
+V16__suscripciones_servicios.sql
+
+Aplicadas en la base compartida ultimashop_dev. V1 a V14 quedaron intactas.
+Coordinar V15/V16 con Lewis antes de fusionar ramas. No se ejecutó flyway repair.
+
+PENDIENTES REALES
+
+- Correo real: la última configuración reportada de Brevo respondió HTTP 401.
+  Falta una clave válida y verificar recepción, enlace y login en el buzón real.
+  En esta revisión se mantuvo MAIL_ENABLED=false. Las pruebas de confirmación
+  usan un cliente de correo de prueba; no demuestran entrega de correo real.
+- Probar en celular físico con teclado virtual e IP de la red. La emulación de
+  navegador no sustituye esa comprobación.
+- Actualizar posteriormente los diagramas/manuales académicos para reflejar
+  Emprendedor y las suscripciones; el informe ya entregado no se reescribió aquí.
+
+Una sola API, una sola base compartida, Vue servido en /movil/.
+Sin commit, push, publicación ni despliegue. worker/ e infra/ sin cambios.

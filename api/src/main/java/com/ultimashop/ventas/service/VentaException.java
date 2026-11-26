@@ -10,6 +10,10 @@ public class VentaException extends ErrorComun {
         super(status, mensaje);
     }
 
+    public VentaException(HttpStatus status, String mensaje, java.util.Map<String, String> campos) {
+        super(status, mensaje, campos);
+    }
+
     public static VentaException noEncontrado(Long id) {
         return new VentaException(HttpStatus.NOT_FOUND,
                 "No existe una venta con el identificador " + id + ".");
@@ -21,5 +25,9 @@ public class VentaException extends ErrorComun {
 
     public static VentaException conflicto(String mensaje) {
         return new VentaException(HttpStatus.CONFLICT, mensaje);
+    }
+
+    public static VentaException invalido(String campo, String mensaje) {
+        return new VentaException(HttpStatus.BAD_REQUEST, mensaje, java.util.Map.of(campo, mensaje));
     }
 }

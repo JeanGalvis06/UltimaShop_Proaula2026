@@ -10,11 +10,12 @@ public record ServicioResponse(
         String nombre,
         String descripcion,
         BigDecimal precio,
-        boolean activo
+        boolean activo,
+        String periodicidad
 ) {
     public static ServicioResponse desde(Servicio servicio) {
         return new ServicioResponse(
                 servicio.getId(), servicio.getCodigo(), servicio.getNombre(),
-                servicio.getDescripcion(), servicio.getPrecio(), servicio.isActivo());
+                servicio.getDescripcion(), servicio.getPrecio(), servicio.isActivo(), servicio.getPeriodicidad());
     }
 }

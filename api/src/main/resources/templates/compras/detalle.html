@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/main :: pagina('Detalle de compra', 'compras', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="compra-detalle-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">INVENTARIO · COMPRAS</span>
+            <h1 id="compra-detalle-titulo">Compra #<span th:text="${compra.id}">0</span></h1>
+            <p th:text="${compra.proveedor} + ' · ' + (${compra.referencia} ?: 'Sin referencia') + ' · ' + ${compra.fecha}">Proveedor</p>
+        </div>
+        <div class="heading-actions"><a class="secondary" th:href="@{/compras}">Volver a pedidos</a></div>
+    </div>
+
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
+    <div class="banner error" th:if="${error}" role="alert" th:text="${error}"></div>
+
+    <section class="stats" aria-label="Totales de la compra">
+        <div class="stat">
+            <div><span>Total</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(compra.total, 1, 2)}">$ 0.00</strong>
+            <small>Ítems más gastos adicionales</small>
+        </div>
+        <div class="stat">
+            <div><span>Costos adicionales</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(compra.costoAdicional, 1, 2)}">$ 0.00</strong>
+            <small>Prorrateados al recibir</small>
+        </div>
+        <div class="stat">
+            <div><span>Ítems</span><i><svg class="icono"><use href="#i-inventory"></use></svg></i></div>
+            <strong th:text="${#lists.size(compra.lineas)}">0</strong>
+            <small>Inventario distintas</small>
+        </div>
+        <div class="stat">
+            <div><span>Estado</span><i><svg class="icono"><use href="#i-refresh"></use></svg></i></div>
+            <strong th:text="${compra.estado}">BORRADOR</strong>
+            <small th:text="${compra.confirmadaEn != null} ? 'Confirmada' : 'Pendiente de recepción'">Pendiente</small>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-top"><h2>Ítems</h2><span class="count-badge" th:text="${#lists.size(compra.lineas)}">0</span></div>
+        <div class="table-scroll" th:if="${!compra.lineas.isEmpty()}">
+            <table class="tabla">
+                <thead><tr><th>Presentación</th><th>SKU</th><th>Cantidad</th><th>Costo unitario</th><th>Subtotal</th></tr></thead>
+                <tbody>
+                <tr th:each="linea : ${compra.lineas}">
+                    <td data-label="Variante"><strong th:text="${linea.productoNombre}">Producto</strong></td>
+                    <td data-label="SKU"><span class="sku" th:text="${linea.sku}">SKU</span></td>
+                    <td data-label="Cantidad" th:text="${linea.cantidad}">0</td>
+                    <td data-label="Costo unitario" th:text="'$ ' + ${#numbers.formatDecimal(linea.costoUnitario, 1, 2)}">$ 0.00</td>
+                    <td data-label="Subtotal" th:text="'$ ' + ${#numbers.formatDecimal(linea.subtotal, 1, 2)}">$ 0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+    <section class="panel" th:if="${compra.estado == 'BORRADOR' or compra.estado == 'PEDIDO'}">
+        <h2>Acciones</h2>
+        <div class="form-actions">
+            <button type="button" class="secondary" th:if="${compra.estado == 'BORRADOR'}"
+                    th:attr="data-modal-url=@{/compras/{id}/editar(id=${compra.id})},
+                             data-modal-titulo='Editar compra'">Editar borrador</button>
+            <form th:action="@{/compras/{id}/estado(id=${compra.id})}" method="post" th:if="${compra.estado == 'BORRADOR'}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="estado" value="PEDIDO">
+                <button class="secondary" type="submit">Marcar pedido</button>
+            </form>
+            <form th:action="@{/compras/{id}/estado(id=${compra.id})}" method="post" th:if="${compra.estado == 'PEDIDO'}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="estado" value="BORRADOR">
+                <button class="secondary" type="submit">Volver a borrador</button>
+            </form>
+            <form th:action="@{/compras/{id}/estado(id=${compra.id})}" method="post" th:if="${compra.estado == 'PEDIDO'}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="estado" value="PERDIDO">
+                <button class="secondary" type="submit">Marcar como perdido</button>
+            </form>
+            <form th:action="@{/compras/{id}/estado(id=${compra.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="estado" value="CANCELADO">
+                <button class="secondary" type="submit">Cancelar compra</button>
+            </form>
+            <button class="secondary" type="button" th:if="${compra.estado == 'BORRADOR'}"
+                    data-dialog-open="dialogo-eliminar">Eliminar borrador</button>
+            <button class="primary" type="button" data-dialog-open="dialogo-recepcion">Recibir mercancía</button>
+        </div>
+        <p class="nota">Recibir crea los lotes y el movimiento una sola vez. La compra recibida queda inmutable. Perdido es terminal; eliminar solo aplica a borradores.</p>
+    </section>
+    </th:block>
+
+    <div class="bottom-note" th:if="${compra.estado == 'RECIBIDO'}">
+        <svg class="icono"><use href="#i-refresh"></use></svg>
+        <div><strong>Compra inmutable</strong>
+            <p>Los lotes ya se crearon. Consulta los movimientos y el detalle de cada presentación para ver el destino de las unidades.</p>
+            <a class="text-button" th:href="@{/movimientos}">Ver movimientos →</a>
+        </div>
+    </div>
+
+    <div class="bottom-note" th:if="${compra.estado == 'PERDIDO'}">
+        <svg class="icono"><use href="#i-history"></use></svg>
+        <div><strong>Pedido perdido</strong>
+            <p>Este pedido es terminal: no se recibe, no cambia de estado y no afecta existencias ni movimientos.</p>
+        </div>
+    </div>
+
+    <th:block sec:authorize="hasAnyRole('ADMIN','EMPRENDEDOR')">
+    <dialog class="dialog" id="dialogo-eliminar" th:if="${compra.estado == 'BORRADOR'}" aria-labelledby="titulo-eliminar">
+        <form method="post" th:action="@{/compras/{id}/eliminar(id=${compra.id})}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <header>
+                <div>
+                    <span class="eyebrow">CONFIRMACIÓN</span>
+                    <h2 id="titulo-eliminar">Eliminar borrador</h2>
+                </div>
+                <button type="button" class="icon-button" data-dialog-close aria-label="Cerrar ventana">×</button>
+            </header>
+            <p class="help" th:text="'¿Eliminar el borrador #' + ${compra.id} + '? Solo se eliminan borradores; el registro se conserva oculto.'"></p>
+            <footer>
+                <button type="button" class="secondary" data-dialog-close>Cancelar</button>
+                <button type="submit" class="primary" data-bloquear-envio>Sí, eliminar</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog class="dialog" id="dialogo-recepcion"
+            th:if="${compra.estado == 'BORRADOR' or compra.estado == 'PEDIDO'}"
+            aria-labelledby="titulo-recepcion">
+        <form method="post" th:action="@{/compras/{id}/recepcion(id=${compra.id})}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <header>
+                <div>
+                    <span class="eyebrow">CONFIRMACIÓN</span>
+                    <h2 id="titulo-recepcion">Confirmar recepción</h2>
+                </div>
+                <button type="button" class="icon-button" data-dialog-close aria-label="Cerrar ventana">×</button>
+            </header>
+            <p class="help" th:text="'¿Recibir la compra #' + ${compra.id} + ' de ' + ${compra.proveedor} + '? Esta acción crea los lotes y el movimiento una sola vez. La compra recibida queda inmutable.'"></p>
+            <footer>
+                <button type="button" class="secondary" data-dialog-close>Cancelar</button>
+                <button type="submit" class="primary" data-bloquear-envio>Confirmar recepción</button>
+            </footer>
+        </form>
+    </dialog>
+    </th:block>
+</section>
+</html>

@@ -26,7 +26,7 @@
         <div class="panel-body">
             <span class="eyebrow">ACCESO SEGURO</span>
             <h1 id="login-titulo">Iniciar sesión</h1>
-            <p class="help">Ingrese con su usuario o correo y contraseña. La sesión se protege con CSRF.</p>
+            <p class="help">Ingrese con su usuario o correo y contraseña. Si aún no tiene cuenta, puede registrarse como emprendedor.</p>
 
             <div class="banner error" th:if="${fallo}" role="alert">
                 Usuario o contraseña incorrectos. Verifique e intente de nuevo.
@@ -57,11 +57,11 @@
             </form>
         </div>
         <div class="panel-foot">
-            <span>Acceso solo para usuarios autorizados.</span>
+            <a class="secondary" th:href="@{/registro}">Crear usuario</a>
             <span>Las contraseñas no se envían por correo.</span>
         </div>
     </section>
 </main>
-<script th:src="@{/js/app.js}" defer></script>
+<script th:src="@{/js/app.js}" type="module"></script>
 </body>
 </html>

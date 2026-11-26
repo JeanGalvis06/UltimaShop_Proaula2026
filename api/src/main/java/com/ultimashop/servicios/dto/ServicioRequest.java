@@ -2,6 +2,7 @@ package com.ultimashop.servicios.dto;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,8 +18,13 @@ public record ServicioRequest(
 
         @NotNull(message = "El precio es obligatorio.")
         @DecimalMin(value = "0", message = "El precio no puede ser negativo.")
+        @DecimalMax(value = "9999999999.99", message = "El precio supera el límite permitido.")
         BigDecimal precio,
 
-        Boolean activo
+        Boolean activo,
+        String periodicidad
 ) {
+    public ServicioRequest(String nombre, String descripcion, java.math.BigDecimal precio, Boolean activo) {
+        this(nombre, descripcion, precio, activo, "MENSUAL");
+    }
 }

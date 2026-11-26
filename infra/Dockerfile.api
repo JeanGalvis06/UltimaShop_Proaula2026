@@ -1,9 +1,19 @@
+FROM node:24-alpine AS vue-build
+WORKDIR /build/movil
+COPY movil/package.json movil/package-lock.json ./
+RUN npm ci
+COPY movil/ ./
+# Produccion: mismo origen, sin el prefijo /backend del desarrollo.
+ENV VITE_API_PREFIX=""
+RUN npm test && npm run build
+
 FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /build
 COPY api/.mvn/ .mvn/
 COPY api/mvnw api/pom.xml ./
 RUN sed -i 's/\r$//' mvnw && sh ./mvnw -B -ntp dependency:go-offline
 COPY api/src/ src/
+COPY --from=vue-build /build/movil/dist/ src/main/resources/static/movil/
 # Integration tests need Docker and run on the host/CI before this image build.
 RUN sh ./mvnw -B -ntp -DskipTests package && \
     find target -maxdepth 1 -name '*.jar' ! -name '*.original' -exec cp {} /build/app.jar \;

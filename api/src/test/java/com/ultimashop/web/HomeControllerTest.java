@@ -31,17 +31,15 @@ class HomeControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void paginaDeModulosMuestraLosCincoModulosDisponibles() throws Exception {
-        mockMvc.perform(get("/modulos"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("index"))
-                .andExpect(content().string(containsString("Ultima Shop")))
-                .andExpect(content().string(containsString("Dashboard")))
-                .andExpect(content().string(containsString("Ventas")))
-                .andExpect(content().string(containsString("Inventario")))
-                .andExpect(content().string(containsString("Servicios")))
-                .andExpect(content().string(containsString("Movimientos")))
-                .andExpect(content().string(containsString("Disponible")))
-                .andExpect(content().string(not(containsString("Pendiente"))));
+    void administradorLlegaAGestionDeUsuarios() throws Exception {
+        mockMvc.perform(get("/modulos")).andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/usuarios"));
+    }
+
+    @Test
+    @WithMockUser(username = "emprendedor", roles = "EMPRENDEDOR")
+    void emprendedorLlegaAlDashboard() throws Exception {
+        mockMvc.perform(get("/modulos")).andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/dashboard"));
     }
 }

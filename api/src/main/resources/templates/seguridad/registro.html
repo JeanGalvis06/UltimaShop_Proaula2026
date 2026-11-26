@@ -1,0 +1,9 @@
+<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crear usuario — Ultima Shop</title><link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css"></head>
+<body class="pagina-login"><main class="login-contenedor"><section class="panel"><div class="panel-body"><span class="eyebrow">ULTIMA SHOP</span><h1>Crear usuario</h1><p class="help">Tu cuenta será Emprendedor. Recibirás un enlace para confirmar el correo y establecer tu contraseña.</p>
+<p th:if="${error}" th:text="${error}" class="banner error" role="alert"></p><p th:if="${mensaje}" th:text="${mensaje}" class="banner" role="status"></p>
+<form th:unless="${registrado}" th:action="@{/registro}" th:object="${registro}" method="post"><div class="fields">
+<label class="wide">Nombre<input th:field="*{nombre}" required maxlength="120" autocomplete="name"><small class="aviso-campo" th:errors="*{nombre}"></small></label>
+<label class="wide">Usuario<input th:field="*{username}" required minlength="3" maxlength="60" autocomplete="username" pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,59}"><small class="aviso-campo" th:errors="*{username}"></small></label>
+<label class="wide">Correo<input th:field="*{correo}" type="email" required maxlength="254" autocomplete="email"><small class="aviso-campo" th:errors="*{correo}"></small></label>
+</div><div class="form-actions"><button class="primary" type="submit" data-bloquear-envio>Crear cuenta y enviar confirmación</button></div></form>
+<p class="help">La cuenta permanece inactiva hasta confirmar el correo. Revisa también la carpeta de correo no deseado.</p><a href="/login" class="secondary">Volver a iniciar sesión</a></div></section></main><script src="/js/app.js" type="module"></script></body></html>

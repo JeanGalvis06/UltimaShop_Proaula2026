@@ -209,6 +209,9 @@ textarea { resize: vertical; min-height: 80px; line-height: 1.7; }
 }
 
 /* Formularios y diálogos */
+.campos-grupo { border: 0; border-top: 1px solid var(--color-border-secondary); margin: 0 0 22px; padding: 16px 0 0; min-width: 0; }
+.campos-grupo:first-of-type { border-top: 0; padding-top: 0; }
+.campos-grupo legend { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent); padding: 0 8px 0 0; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
 .fields label { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .fields label > span { font-size: 12px; color: var(--color-text-secondary); }
@@ -228,6 +231,25 @@ dialog.dialog h2 { font-size: 18px; font-weight: 600; margin-top: 6px; color: va
 dialog.dialog footer, .form-actions {
   border-top: 1px solid var(--color-border-secondary); display: flex; justify-content: flex-end;
   gap: 8px; margin-top: 24px; padding-top: 16px; flex-wrap: wrap;
+}
+
+body.modal-abierto { overflow: hidden; }
+dialog.dialog-general {
+  display: flex; flex-direction: column; gap: 0; overflow: hidden;
+  width: calc(100vw - 32px); max-width: 980px; height: min(92dvh, 900px); padding: 0;
+}
+dialog.dialog-general::backdrop { background: rgba(0,0,0,.72); }
+dialog.dialog-general > header,
+dialog.dialog-general > footer {
+  flex: 0 0 auto; margin: 0; align-items: center; gap: 12px;
+  padding: 14px 20px; background: var(--color-background-primary);
+}
+dialog.dialog-general > header h2 { margin: 3px 0 0; }
+.dialog-general-cuerpo { flex: 1 1 auto; min-height: 0; background: var(--color-background-secondary); }
+.dialog-general-cuerpo iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.dialog-general-estado {
+  margin-right: auto; font-size: 11px; line-height: 1.5; color: var(--color-text-secondary);
+  max-width: 560px;
 }
 
 .empty { padding: 48px 20px; text-align: center; display: flex; align-items: center; flex-direction: column; gap: 12px; }
@@ -262,10 +284,11 @@ dialog.dialog footer, .form-actions {
 .login-formulario .form-actions .primary { width: 100%; }
 
 .item-row {
-  display: grid; grid-template-columns: 1fr 2fr 0.7fr 1fr auto;
+  display: grid; grid-template-columns: 0.9fr 1.8fr 1.6fr 0.6fr 1fr 0.9fr auto;
   gap: 10px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--color-border-tertiary);
 }
 .item-row label { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.item-row label[hidden] { display: none; }
 .item-row label > span, .item-subtotal > span {
   font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .3px;
 }
@@ -273,10 +296,12 @@ dialog.dialog footer, .form-actions {
 .item-subtotal strong { font-variant-numeric: tabular-nums; }
 .item-eliminar { align-self: end; }
 .venta-total {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
   margin-top: 18px; padding: 14px 16px; border-radius: var(--border-radius-lg);
   background: var(--color-background-secondary); border: 1px solid var(--color-border-secondary);
 }
+.venta-total > div { display: flex; flex-direction: column; gap: 4px; }
+.venta-total div:last-child { align-items: flex-end; }
 .venta-total span { font-size: 12px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .3px; }
 .venta-total strong { font-size: 22px; color: var(--color-accent); font-variant-numeric: tabular-nums; }
 
@@ -320,6 +345,13 @@ dialog.dialog footer, .form-actions {
   .tabla tbody tr:hover td { background: transparent; }
   .fields { grid-template-columns: 1fr; }
   dialog.dialog { padding: 18px; max-height: 94dvh; }
+  dialog.dialog-general {
+    width: calc(100vw - 16px); height: 94dvh; max-width: none;
+  }
+  dialog.dialog-general > header,
+  dialog.dialog-general > footer { padding: 10px 12px; }
+  dialog.dialog-general > footer { align-items: stretch; flex-wrap: wrap; }
+  .dialog-general-estado { max-width: 100%; flex: 1 1 100%; }
   .panel-foot { padding: 12px; }
   .panel-grid { grid-template-columns: 1fr; }
   .topbar-user { display: none; }
@@ -336,3 +368,29 @@ dialog.dialog footer, .form-actions {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Presentación 2026-11-26: contenedores reales y formularios sin otra página dentro. */
+:root{--ancho-menu:240px}
+.sidebar{width:var(--ancho-menu)}
+.main{margin-left:var(--ancho-menu);min-width:0}
+.content{display:block;max-width:1600px;margin-inline:auto;padding:28px 32px;min-width:0}
+.fields,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.fields>.wide,.form-grid>.wide{grid-column:1/-1}
+.fields label,.form-grid label{display:flex;flex-direction:column;gap:7px;min-width:0}
+.fields input,.fields select,.fields textarea,.form-grid input,.form-grid select,.form-grid textarea{width:100%;min-width:0}
+.documento-ventana{min-height:0;background:var(--color-background-primary)}
+.contenido-ventana{padding:20px;max-width:1100px;margin-inline:auto}
+.contenido-ventana>.page-heading,.contenido-ventana>section>.page-heading,.contenido-ventana .bottom-note{display:none}
+.contenido-ventana form{width:100%;max-width:1040px;margin-inline:auto}
+.contenido-ventana .panel{margin:0 0 16px}
+.contenido-ventana .item-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+dialog.dialog-general{margin:auto;inset:0;width:min(1100px,calc(100vw - 40px));height:min(860px,92dvh);padding:0}
+.perfil-menu{position:relative}.perfil-menu summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:600}
+.perfil-menu summary::-webkit-details-marker{display:none}
+.avatar-iniciales{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--color-accent);color:#fff;font-size:13px}
+.perfil-opciones{position:absolute;right:0;top:calc(100% + 12px);z-index:1200;min-width:190px;padding:8px;background:#fff;border:1px solid var(--color-border-secondary);border-radius:12px;box-shadow:0 10px 30px #0f172a20}
+.perfil-opciones a,.perfil-opciones button{display:block;width:100%;text-align:left;padding:12px;border:0;background:transparent;border-radius:8px;color:var(--color-text-primary)}
+.perfil-opciones a:hover,.perfil-opciones button:hover{background:var(--color-background-secondary)}
+@media(max-width:760px){.main{margin-left:0}.content{padding:22px 16px}.fields,.form-grid,.contenido-ventana .item-row{grid-template-columns:1fr}.contenido-ventana{padding:16px}dialog.dialog-general{width:calc(100vw - 16px);height:94dvh}.topbar-greeting{font-size:16px}.perfil-menu summary>span:last-child{font-size:12px}}
+
+dialog:not([open]){display:none!important}

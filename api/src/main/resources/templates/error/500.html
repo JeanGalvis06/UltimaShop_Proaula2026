@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Error del servidor — Ultima Shop</title>
+    <link rel="icon" type="image/svg+xml" href="/movil/icon.svg">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="pagina-login">
+<main class="login-contenedor">
+    <div class="login-marca">
+        <strong>ULTIMA SHOP</strong>
+        <small>Gestor de inventario, ventas y servicios</small>
+    </div>
+    <section class="panel login-panel" aria-labelledby="error500-titulo">
+        <div class="panel-body">
+            <span class="eyebrow">ERROR 500</span>
+            <h1 id="error500-titulo">No pudimos completar la solicitud</h1>
+            <p class="help">Ocurrió un problema interno. No se muestra ningún detalle técnico. Si habías enviado una operación, consulta el historial antes de repetirla para evitar duplicados.</p>
+            <div class="actions">
+                <a class="primary" th:href="@{/}">Ir al inicio</a>
+                <button class="text-button" type="button" onclick="history.back()">Volver</button>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

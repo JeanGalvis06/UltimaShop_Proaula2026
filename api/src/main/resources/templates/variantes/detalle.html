@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: pagina('Detalle de variante', 'variantes', ~{::contenido})}">
+<section th:fragment="contenido" aria-labelledby="variante-detalle-titulo">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">CATÁLOGO EXTENDIDO</span>
+            <h1 id="variante-detalle-titulo" th:text="${detalle.variante.productoNombre}">Presentación</h1>
+            <p><span class="sku" th:text="${detalle.variante.sku}">SKU</span> ·
+                <span th:text="${detalle.variante.color} ?: 'Sin color'">Sin color</span> ·
+                <span th:text="${detalle.variante.version} ?: 'Sin versión'">Sin versión</span> ·
+                <span th:text="${detalle.variante.presentacion}">Individual</span></p>
+        </div>
+        <div class="heading-actions"><a class="secondary" th:href="@{/variantes}">Volver a presentaciones</a></div>
+    </div>
+
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
+
+    <section class="stats" aria-label="Estado de la variante">
+        <div class="stat">
+            <div><span>Precio sugerido</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(detalle.variante.precioSugerido, 1, 2)}">$ 0.00</strong>
+            <small>Referencia para ventas</small>
+        </div>
+        <div class="stat">
+            <div><span>Disponible</span><i><svg class="icono"><use href="#i-inventory"></use></svg></i></div>
+            <strong th:text="${detalle.variante.stock}">0</strong>
+            <small>Suma de lotes con existencias</small>
+        </div>
+        <div class="stat">
+            <div><span>Valor restante</span><i><svg class="icono"><use href="#i-value"></use></svg></i></div>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(detalle.variante.valorInventario, 1, 2)}">$ 0.00</strong>
+            <small>Costo de inventario</small>
+        </div>
+        <div class="stat">
+            <div><span>Seguimiento</span><i><svg class="icono"><use href="#i-alert"></use></svg></i></div>
+            <strong th:text="${detalle.variante.seguimiento}">cantidad</strong>
+            <small>Mínimo: <span th:text="${detalle.variante.stockMinimo}">0</span></small>
+        </div>
+    </section>
+
+    <div class="panel-grid">
+        <section class="panel">
+            <div class="panel-top"><h2>Lotes (FIFO)</h2><span class="count-badge" th:text="${#lists.size(detalle.lotes)}">0</span></div>
+            <div class="table-scroll" th:if="${!detalle.lotes.isEmpty()}">
+                <table class="tabla">
+                    <thead><tr><th>Fecha</th><th>Origen</th><th>Cantidad</th><th>Restante</th><th>Costo unitario</th></tr></thead>
+                    <tbody>
+                    <tr th:each="lote : ${detalle.lotes}">
+                        <td data-label="Fecha" th:text="${lote.fecha}"></td>
+                        <td data-label="Origen"><span class="pill" th:text="${lote.origen}">COMPRA</span></td>
+                        <td data-label="Cantidad" th:text="${lote.cantidad}">0</td>
+                        <td data-label="Restante" th:text="${lote.restante}">0</td>
+                        <td data-label="Costo unitario" th:text="'$ ' + ${#numbers.formatDecimal(lote.costoUnitario, 1, 2)}">$ 0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${detalle.lotes.isEmpty()}"><p>Aún no hay lotes para esta presentación.</p></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-top"><h2>Unidades</h2><span class="count-badge" th:text="${#lists.size(detalle.unidades)}">0</span></div>
+            <div class="table-scroll" th:if="${!detalle.unidades.isEmpty()}">
+                <table class="tabla">
+                    <thead><tr><th>Identificador</th><th>Serial</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="unidad : ${detalle.unidades}">
+                        <td data-label="Identificador"><span class="sku" th:text="${unidad.codigo}">US-000001</span></td>
+                        <td data-label="Serial" th:text="${unidad.serial} ?: 'Sin serial'">—</td>
+                        <td data-label="Estado"><span class="pill" th:text="${unidad.estado}">DISPONIBLE</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${detalle.unidades.isEmpty()}"><p>Esta presentación no lleva control por unidad.</p></div>
+        </section>
+    </div>
+
+    <section class="panel" th:if="${!detalle.destinos.isEmpty()}">
+        <div class="panel-top"><h2>Últimos destinos</h2></div>
+        <ul><li th:each="destino : ${detalle.destinos}" th:text="${destino}"></li></ul>
+    </section>
+</section>
+</html>

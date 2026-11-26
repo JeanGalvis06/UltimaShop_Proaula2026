@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cuenta desactivada — Ultima Shop</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <main class="contenido-ventana">
+        <section class="panel">
+            <div class="panel-body">
+                <h1>Cuenta desactivada</h1>
+                <p>Tu cuenta quedó desactivada. Un administrador debe reactivarla para que puedas volver a ingresar.</p>
+                <p><a class="primary" href="/login?logout">Ir al inicio de sesión</a></p>
+            </div>
+        </section>
+    </main>
+    <script>
+        window.top.location.replace('/login?logout');
+    </script>
+</body>
+</html>

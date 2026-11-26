@@ -1,0 +1,7 @@
+ULTIMA SHOP — AUDITORÍAS Y PROPUESTA DE DASHBOARD
+1. Leer funciones-avisos/AUDITORIA_FUNCIONES_Y_AVISOS_2026-11-25.txt.
+2. Leer dashboard-mejorado/ANALISIS_Y_VALIDACION.txt.
+3. Instrucciones para Open: dashboard-mejorado/TEXTO_PARA_OPEN.txt.
+Código para integrar: dashboard-mejorado/propuesta/; no copiar original_claude/ directamente.
+No se modificaron fuentes activas, base de datos ni procesos de la aplicación.
+Las capturas de este paquete son vistas previas con datos simulados, no evidencia de integración real.

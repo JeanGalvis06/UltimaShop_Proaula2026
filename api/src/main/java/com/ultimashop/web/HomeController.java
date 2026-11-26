@@ -2,6 +2,7 @@ package com.ultimashop.web;
 
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,8 +10,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    @GetMapping("/modulos")
-    public String home(Model model) {
+    @GetMapping({"/", "/modulos"})
+    public String inicio(Authentication autenticacion) {
+        boolean administrador = autenticacion != null && autenticacion.getAuthorities().stream()
+                .anyMatch(autoridad -> "ROLE_ADMIN".equals(autoridad.getAuthority()));
+        return administrador ? "redirect:/usuarios" : "redirect:/dashboard";
+    }
+
+    private String anterior(Model model) {
         model.addAttribute("modulos", List.of(
                 new ModuloResumen("Dashboard", "Disponible", "/dashboard"),
                 new ModuloResumen("Ventas", "Disponible", "/ventas"),

@@ -6,11 +6,11 @@
         <div>
             <span class="eyebrow">CUENTA</span>
             <h1 id="perfil-titulo">Mi perfil</h1>
-            <p>Actualice su nombre visible o cambie su contraseña. El correo no se modifica en esta actividad.</p>
+            <p>Actualice su nombre y número de celular. El correo de registro no se puede modificar.</p>
         </div>
     </div>
 
-    <div class="banner exito" th:if="${mensaje}" role="status" th:text="${mensaje}"></div>
+    <div class="banner exito" th:if="${mensaje}" role="status" data-modal-success th:text="${mensaje}"></div>
 
     <div class="panel-grid">
         <section class="panel" aria-labelledby="datos-titulo">
@@ -18,29 +18,37 @@
                 <div><h2 id="datos-titulo">Datos de la cuenta</h2></div>
             </div>
             <div class="panel-body">
-                <div class="banner error" th:if="${errorNombre}" role="alert" th:text="${errorNombre}"></div>
-                <form th:action="@{/perfil/nombre}" method="post">
+                <div class="banner error" th:if="${errorDatos}" role="alert" th:text="${errorDatos}"></div>
+                <form th:action="@{/perfil/datos}" method="post">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="volver" th:value="${volver}">
+                    <input type="hidden" name="ventana" th:value="${ventana}">
                     <div class="fields">
                         <label class="wide">
                             <span>Nombre</span>
                             <input type="text" name="nombre" th:value="${usuario.nombre}" maxlength="120" required>
                         </label>
                         <label class="wide">
+                            <span>Número de celular</span>
+                            <input type="tel" name="telefono" th:value="${usuario.telefono}" maxlength="30"
+                                   placeholder="Ej. 3160508337" autocomplete="tel">
+                        </label>
+                        <label class="wide">
                             <span>Usuario</span>
                             <input type="text" th:value="${usuario.username}" disabled>
                         </label>
                         <label class="wide">
-                            <span>Correo</span>
-                            <input type="text" th:value="${usuario.email} ?: 'No registrado'" disabled>
+                            <span>Correo registrado</span>
+                            <input type="email" th:value="${usuario.email} ?: 'No registrado'" disabled>
                         </label>
                         <label class="wide">
                             <span>Rol</span>
-                            <input type="text" th:value="${usuario.rol == 'ROLE_ADMIN'} ? 'Administrador' : 'Operador'" disabled>
+                            <input type="text" th:value="${esAdmin} ? 'Administrador' : 'Emprendedor'" disabled>
                         </label>
                     </div>
+                    <p class="help">El correo queda fijo porque se usa para verificar la cuenta y recuperar el acceso.</p>
                     <div class="form-actions">
-                        <button class="primary" type="submit">Guardar nombre</button>
+                        <button class="primary" type="submit">Guardar perfil</button>
                     </div>
                 </form>
             </div>
@@ -54,6 +62,8 @@
                 <div class="banner error" th:if="${errorPassword}" role="alert" th:text="${errorPassword}"></div>
                 <form th:action="@{/perfil/contrasena}" method="post">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="volver" th:value="${volver}">
+                    <input type="hidden" name="ventana" th:value="${ventana}">
                     <div class="fields">
                         <label class="wide">
                             <span>Contraseña actual</span>
@@ -75,6 +85,40 @@
                 </form>
             </div>
         </section>
+
+        <section class="panel" th:if="${esEmprendedor}" aria-labelledby="soporte-titulo">
+            <div class="panel-top">
+                <div><h2 id="soporte-titulo">Soporte y contacto</h2></div>
+            </div>
+            <div class="panel-body">
+                <p>Contacto: Jean Galvis, tel: 3160508337, Correo: jean.galvismiranda@unicolombo.edu.co</p>
+                <div class="banner error" th:if="${errorEstado}" role="alert" th:text="${errorEstado}"></div>
+                <button class="secondary" type="button" data-dialog-open="dialogo-desactivar">Desactivar mi cuenta</button>
+                <p class="help">Al desactivar se cierra la sesión. Para volver a ingresar, un administrador debe reactivar la cuenta desde Usuarios.</p>
+            </div>
+        </section>
     </div>
+
+    <dialog class="dialog" id="dialogo-desactivar" th:if="${esEmprendedor}" aria-labelledby="titulo-desactivar">
+        <header>
+            <div>
+                <span class="eyebrow">CONFIRMACIÓN</span>
+                <h2 id="titulo-desactivar">Desactivar cuenta</h2>
+            </div>
+            <button type="button" class="icon-button" data-dialog-close aria-label="Cerrar ventana">×</button>
+        </header>
+        <form th:action="@{/perfil/estado}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="volver" th:value="${volver}">
+            <input type="hidden" name="ventana" th:value="${ventana}">
+            <div class="panel-body">
+                <p>¿Deseas desactivar tu cuenta? Se cerrará tu sesión y necesitarás que un administrador la reactive.</p>
+            </div>
+            <footer>
+                <button type="button" class="secondary" data-dialog-close>Cancelar</button>
+                <button type="submit" class="primary">Sí, desactivar</button>
+            </footer>
+        </form>
+    </dialog>
 </section>
 </html>

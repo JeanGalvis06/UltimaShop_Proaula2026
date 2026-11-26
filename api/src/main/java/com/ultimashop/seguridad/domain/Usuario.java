@@ -21,8 +21,8 @@ import jakarta.persistence.Table;
 @Table(name = "app_users")
 public class Usuario implements UserDetails {
 
+    public static final String ROL_EMPRENDEDOR = "ROLE_EMPRENDEDOR";
     public static final String ROL_ADMIN = "ROLE_ADMIN";
-    public static final String ROL_OPERADOR = "ROLE_OPERADOR";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,6 +39,9 @@ public class Usuario implements UserDetails {
 
     @Column(length = 254)
     private String email;
+
+    @Column(length = 30)
+    private String telefono;
 
     @Column(name = "email_normalizado", length = 254)
     private String emailNormalizado;
@@ -81,7 +84,7 @@ public class Usuario implements UserDetails {
 
     public static Usuario nuevo(String username, String passwordHash, String nombre, String rol, boolean activo) {
         String rolFinal = rolValido(rol);
-        boolean verificado = ROL_ADMIN.equals(rolFinal) || ROL_OPERADOR.equals(rolFinal);
+        boolean verificado = ROL_ADMIN.equals(rolFinal) || ROL_EMPRENDEDOR.equals(rolFinal);
         return new Usuario(username, passwordHash, nombre, null, null, verificado, rolFinal, activo, null);
     }
 
@@ -109,14 +112,13 @@ public class Usuario implements UserDetails {
         if ("ADMIN".equals(valor)) {
             return ROL_ADMIN;
         }
-        if ("OPERADOR".equals(valor)) {
-            return ROL_OPERADOR;
-        }
-        throw new IllegalArgumentException("Rol no permitido.");
+        if ("EMPRENDEDOR".equals(valor)) return ROL_EMPRENDEDOR;
+        throw new IllegalArgumentException("Rol no permitido. Los roles vigentes son ADMIN y EMPRENDEDOR.");
     }
 
-    public void actualizarPerfil(String nombre) {
+    public void actualizarPerfil(String nombre, String telefono) {
         this.nombre = nombre;
+        this.telefono = telefono == null || telefono.isBlank() ? null : telefono.trim();
     }
 
     public void asignarCorreo(String correo) {
@@ -149,6 +151,10 @@ public class Usuario implements UserDetails {
         return ROL_ADMIN.equals(rol);
     }
 
+    public boolean esEmprendedor() {
+        return ROL_EMPRENDEDOR.equals(rol);
+    }
+
     public Long getId() {
         return id;
     }
@@ -159,6 +165,10 @@ public class Usuario implements UserDetails {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getTelefono() {
+        return telefono;
     }
 
     public String getEmailNormalizado() {
